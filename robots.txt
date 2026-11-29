@@ -1,4 +1,7 @@
 User-agent: *
+Disallow: /downloads/
+
+User-agent: *
 Allow: /
 
 Sitemap: https://shaynesailab.com/sitemap.xml

@@ -11,6 +11,36 @@
     <changefreq>daily</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/routing-across-heterogeneous-nodes</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/python-over-llm-validation</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/hash-first-change-detection</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/strip-html-before-llm</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/map-reduce-cron-dispatcher</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/resources</loc>
     <priority>0.8</priority>
     <changefreq>weekly</changefreq>

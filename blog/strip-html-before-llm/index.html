@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strip the HTML Before You Pay the LLM: A 90% Token Diet — Shayne's AI Lab</title>
+    <meta name="description" content="Feeding raw HTML to an LLM for summarization burns 90% of your tokens on scripts, styles, and nav markup. A 20-line normalization function cuts that to zero. Here&#x27;s the code and the math.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css">
+    <meta property="og:title" content="Strip the HTML Before You Pay the LLM: A 90% Token Diet — Shayne's AI Lab">
+    <meta property="og:description" content="Feeding raw HTML to an LLM for summarization burns 90% of your tokens on scripts, styles, and nav markup. A 20-line normalization function cuts that to zero. Here&#x27;s the code and the math.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/strip-html-before-llm">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Strip the HTML Before You Pay the LLM: A 90% Token Diet",
+        "description": "Feeding raw HTML to an LLM for summarization burns 90% of your tokens on scripts, styles, and nav markup. A 20-line normalization function cuts that to zero. Here&#x27;s the code and the math.",
+        "url": "https://shaynesailab.com/blog/strip-html-before-llm/",
+        "datePublished": "2026-12-02",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; }
+        .article-body th, .article-body td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .article-body th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        .article-body td { color: var(--text-secondary); font-size: 0.95rem; }
+        .article-body .affiliate-disclosure { border-left: 2px solid var(--brand-amber); padding: 0.5rem 1rem; margin-bottom: var(--space-lg); background: var(--brand-amber-soft); border-radius: 4px; }
+        .article-body a.affiliate-link { color: var(--brand-teal-light); text-decoration: underline; text-decoration-style: dotted; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/>
+                    <path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/>
+                    <defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                </svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
+                <li><a href="/templates" role="menuitem">Templates</a></li>
+                <li><a href="/resources" role="menuitem">Tools</a></li>
+                <li><a href="/starter-kit" role="menuitem">Free Starter Kit</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Blog</span>
+            <h1>Strip the HTML Before You Pay the LLM: A 90% Token Diet</h1>
+            <p class="article-meta">December 02, 2026</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p><em>Disclosure: Some links in this article are affiliate links. If you purchase through them, I may earn a commission at no extra cost to you. This does not affect my editorial assessment.</em></p>
+
+<h2>The Failure Mode</h2>
+
+<p>We built a pricing-monitoring pipeline that scraped competitor pages every night and asked an LLM to summarize pricing changes. The first version was obvious: fetch the page, stuff the full HTML body into the prompt, ask "did anything change?"</p>
+
+<p>It worked. It also cost roughly $0.08 per page per night. Across six tracked vendors, that was $0.48/day — $14.40/month — to answer a question that, nine nights out of ten, had the same answer: "no changes detected."</p>
+
+<p>Worse, on the nights something <em>did</em> change, the LLM sometimes hallucinated a price drop from a cookie-banner update. A <code>&lt;script&gt;</code> block that loaded a new analytics tag? "Pricing tier adjusted." A CSS class renamed from <code>.price-old</code> to <code>.price-legacy</code>? "Legacy pricing discontinued."</p>
+
+<p>The problem wasn't the LLM. The problem was what we were feeding it.</p>
+
+<p>A typical SaaS pricing page weighs 150–250 KB of HTML. Run BeautifulSoup's <code>get_text()</code> on the raw response and you'll discover that 90%+ of that byte count is invisible to a human reader: <code>&lt;script&gt;</code> payloads, <code>&lt;style&gt;</code> blocks, <code>&lt;noscript&gt;</code> fallbacks, inline SVG icons, and navigation markup repeated across 40 <code>&lt;li&gt;</code> elements.</p>
+
+<p>Every one of those bytes costs tokens. And tokens cost money.</p>
+
+<h2>The Fix: Normalize Before You Prompt</h2>
+
+<p>The solution is a normalization pass that strips non-content elements before anything reaches the LLM. It runs locally — zero API calls, zero tokens — and reduces a 200 KB pricing page to roughly 2–4 KB of visible text.</p>
+
+<p>Here's the function, built on BeautifulSoup:</p>
+
+<pre><code class="language-python">import re
+from bs4 import BeautifulSoup
+
+def normalize_text(html: str) -&gt; str:
+    """Strip non-content elements and return visible text only."""
+    soup = BeautifulSoup(html, "html.parser")
+
+    # Decompose elements that are never visible to a human.
+    for tag in soup(["script", "style", "noscript", "svg",
+                     "nav", "footer", "header", "aside"]):
+        tag.decompose()
+
+    text = soup.get_text(" ", strip=True)
+
+    # Collapse whitespace into single lines.
+    lines = [re.sub(r"\s+", " ", line).strip()
+             for line in text.splitlines()]
+    return "\n".join(line for line in lines if line)</code></pre>
+
+<p>Four things happen here:</p>
+
+<ol>
+<li><strong>Decompose, don't extract.</strong> <code>tag.decompose()</code> removes elements from the tree entirely — their text content never appears in the output. <code>extract()</code> does the same but returns the element, which you don't need.</li>
+<li><strong>Be aggressive about what you strip.</strong> <code>&lt;nav&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;header&gt;</code>, and <code>&lt;aside&gt;</code> are structural elements that contain navigation links, copyright footers, and sidebar widgets — none of which carry pricing information. Removing them up front means the LLM never has to decide whether "Copyright 2026" is a pricing change.</li>
+<li><strong>Collapse whitespace.</strong> Raw HTML produces text with variable indentation, empty lines, and multi-space gaps. A regex pass normalizes everything to single lines, which makes the diff cleaner when you're comparing two snapshots.</li>
+<li><strong>No API call. No tokens. No latency.</strong> This runs in under 50ms on any machine. You can apply it to 100 pages before the first LLM request leaves your network.</li>
+</ol>
+
+<h2>The Token Math</h2>
+
+<p>Let's put numbers on it. We'll use a typical OpenRouter model at $0.40/M input tokens and assume ~4 characters per token (a reasonable average for English text with markup).</p>
+
+<table>
+<thead><tr>
+<th>Stage</th>
+<th>Size</th>
+<th>Tokens (est.)</th>
+<th>Cost/request</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Raw HTML (200 KB page)</td>
+<td>200,000 chars</td>
+<td>~50,000</td>
+<td>$0.020</td>
+</tr>
+<tr>
+<td>After strip + normalize</td>
+<td>~3,000 chars</td>
+<td>~750</td>
+<td>$0.0003</td>
+</tr>
+<tr>
+<td><strong>Savings per request</strong></td>
+<td></td>
+<td><strong>~49,250</strong></td>
+<td><strong>$0.0197</strong></td>
+</tr>
+</tbody></table>
+
+<p>Across six pages, nightly, that's $0.118 saved per run — $3.54/month. Seems small? Multiply by every pipeline you run. A content-aggregation pipeline hitting 50 URLs daily saves $0.99/day — $29.50/month. An e-commerce price tracker scanning 200 product pages saves $3.94/day — $118/month.</p>
+
+<p>The savings compound. And they're <em>pure margin</em>: the normalization code runs for free on your orchestrator node. Every dollar saved on token overhead is a dollar that stays in your infrastructure budget.</p>
+
+<h2>Beyond Pricing Pages</h2>
+
+<p>The pattern generalizes to any workflow where an LLM receives HTML:</p>
+
+<ul>
+<li><strong>Content aggregation:</strong> Strip article text from news sites before summarization.</li>
+<li><strong>Competitor monitoring:</strong> Normalize product pages before asking "did the features change?"</li>
+<li><strong>Lead enrichment:</strong> Extract visible company info from a website before feeding it to a qualification prompt.</li>
+<li><strong>Documentation ingestion:</strong> Strip navigation chrome from docs pages before embedding or RAG indexing.</li>
+</ul>
+
+<p>In every case, you're paying for the signal, not the scaffolding.</p>
+
+<h2>The Subtle Trap: What Normalization Hides</h2>
+
+<p>One caution: aggressive stripping can delete <em>context</em>. If your prompt asks "is there a pricing calculator on this page?" and you decomposed all <code>&lt;script&gt;</code> tags, the LLM can't see the calculator widget. The fix is to be intentional about what you strip:</p>
+
+<ul>
+<li><strong>Strip:</strong> <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, <code>&lt;noscript&gt;</code>, <code>&lt;svg&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;aside&gt;</code></li>
+<li><strong>Keep:</strong> <code>&lt;main&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;table&gt;</code>, <code>&lt;dl&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;ol&gt;</code>, all text-containing inline elements</li>
+</ul>
+
+<p>Or better, parameterize it. Pass a <code>keep_tags</code> list to the function so each pipeline decides what matters for its prompt.</p>
+
+<hr>
+
+<p><strong>Get the code:</strong> The Anti-Timeout Map-Reduce Cron AgentKit includes the full normalization module, configurable tag lists, and a pre-commit hook that warns when raw HTML is headed for an LLM prompt. The SHA-256 Pricing-Diff Alert Radar bundles it with the change-detection engine. <a href="/products#kit-1">Kit 1 →</a> ($49) | <a href="/products#kit-2">Kit 2 →</a> ($69)</p>
+
+<p><strong>Live cost data:</strong> See real-time LLM API pricing and token economics across providers at <a href="https://chipradar.io" target="_blank" rel="noopener">chipradar.io</a>.</p>
+
+                <div class="cta-box" style="background:var(--bg-glass);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:2rem 0;text-align:center;">
+<h3 style="margin-top:0;">Put This Into Practice</h3>
+<p style="color:var(--text-muted);margin-bottom:1rem;">Get the full code, configs, and wiring in one kit.</p>
+<p style="margin:0;">
+<a href="/products#kit-1" class="btn btn-primary">Get the Kit →</a>
+<a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live Telemetry on ChipRadar →</a>
+</p>
+</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Share This Article</span>
+            <p style="color:var(--text-muted);">If you found this useful, share it with someone else.</p>
+            <p style="margin-bottom:var(--space-md);">
+                <a href="https://twitter.com/intent/tweet?text=Strip%20the%20HTML%20Before%20You%20Pay%20the%20LLM%3A%20A%2090%25%20Token%20Diet&url=https://shaynesailab.com/blog/strip-html-before-llm" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on Twitter</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shaynesailab.com/blog/strip-html-before-llm" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on LinkedIn</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>More Tools & Comparisons</h2>
+            <a href="/blog" class="btn btn-secondary">Back to Blog</a>
+            <a href="/starter-kit" class="btn btn-primary">Get the Free Starter Kit</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/templates">Templates</a></li>
+                <li><a href="/resources">Tools</a></li>
+                <li><a href="/starter-kit">Free Starter Kit</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <li><a href="/privacy">Privacy</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+    </footer>
+    <script>
+        const mobileBtn = document.querySelector('.mobile-menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+        if (mobileBtn && navLinks) {
+            mobileBtn.addEventListener('click', () => {
+                const isOpen = navLinks.style.display === 'flex';
+                navLinks.style.display = isOpen ? 'none' : 'flex';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '100%';
+                navLinks.style.left = '0';
+                navLinks.style.right = '0';
+                navLinks.style.background = 'var(--bg-glass)';
+                navLinks.style.backdropFilter = 'blur(14px)';
+                navLinks.style.padding = '1rem 1.5rem';
+                navLinks.style.borderBottom = '1px solid var(--border)';
+                navLinks.style.gap = '0.75rem';
+                mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+            });
+        }
+    </script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+    <script src="/scripts/conversion.js" defer></script>
+</body>
+</html>

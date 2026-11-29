@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Free AI Ops Diagnostic Chat — Shayne's AI Lab</title>
-    <meta name="description" content="Get a personalized AI automation recommendation in 2 minutes. No sales call required.">
+    <meta name="description" content="Get an instant AgentKit + tool-stack recommendation in 2 minutes. Self-serve, no meetings needed.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/design-system.css">
     <meta property="og:title" content="Free AI Ops Diagnostic Chat — Shayne's AI Lab">
-    <meta property="og:description" content="Get a personalized AI automation recommendation in 2 minutes. No sales call required.">
+    <meta property="og:description" content="Get an instant AgentKit + tool-stack recommendation in 2 minutes. Self-serve, no meetings needed.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://shaynesailab.com/diagnostic-chat">
     <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
@@ -195,7 +195,7 @@
         <div class="container" style="max-width: 740px;">
             <span class="section-label">Free Diagnostic</span>
             <h1>Find Your Highest-Impact AI Automation</h1>
-            <p class="hero-subtitle">2-minute chat. Personalized recommendation. No sales call required.</p>
+            <p class="hero-subtitle">2-minute chat. Instant kit recommendation and the right tools to pair it with — no meetings, no demos.</p>
         </div>
     </section>
 
@@ -235,6 +235,55 @@
             const inputContainer = document.getElementById('input-container');
             let sessionId = localStorage.getItem('sailab_diag_session') || '';
             let isComplete = false;
+
+            // ── Shared kit/affiliate mapping — mirrors functions/api/diagnostic + workers/diagnostic ──
+            // Approved fixed kit prices — never invent per-user numbers.
+            const KIT1_CHECKOUT_URL = "https://buy.stripe.com/8x27sL6GV6tF9zWh05bwk04";
+            const KIT2_CHECKOUT_URL = "https://buy.stripe.com/aFa6oHe9n05h8vS6lrbwk05";
+            const KIT3_CHECKOUT_URL = "https://buy.stripe.com/aFadR99T719l4fC25bbwk06";
+
+            const SAILAB_TOOLS = {
+                make: { label: 'Make.com', url: 'https://www.make.com/en/register?pc=shaynesailab', blurb: 'No-code automation for the heavy lifting' },
+                systeme: { label: 'Systeme.io', url: 'https://systeme.io/?sa=sa0276953399649997f67b394093749db6052a7a4b', blurb: 'Funnels, email, and CRM in one platform' },
+                jotform: { label: 'Jotform', url: 'https://www.jotform.com/?partner=revenueclaw', blurb: 'Form capture that feeds your automations' },
+                chipradar: { label: 'ChipRadar.io', url: 'https://chipradar.io', blurb: 'Free AI compute & API price telemetry' }
+            };
+
+            const SAILAB_KITS = {
+                kit1: { name: 'Anti-Timeout Map-Reduce Cron & SQLite Vault Starter Kit', price: '$49', url: '/products#kit-1', checkout: KIT1_CHECKOUT_URL, why: 'Scheduled triage, anti-timeout routing, and a local SQLite vault so email and support queues stop eating your day.' },
+                kit2: { name: 'SHA-256 Pricing-Diff & Alert Radar', price: '$69', url: '/products#kit-2', checkout: KIT2_CHECKOUT_URL, why: 'Hash-verified diff tracking with instant alerts — catches silent changes in invoices, CRM records, prices, and any monitored data.' },
+                kit3: { name: 'Multi-Node OpenClaw Orchestrator & QA Bundle', price: '$149', url: '/products#kit-3', checkout: KIT3_CHECKOUT_URL, why: 'Run lead scoring, meeting prep, and content pipelines across multiple nodes with built-in QA checks.' }
+            };
+
+            // biggest_time_leak -> best-fit kit and approved tool stack
+            const KIT_BY_LEAK = {
+                email_triage: 'kit1', support_tickets: 'kit1',
+                crm_data_entry: 'kit2', invoicing: 'kit2', other: 'kit2',
+                lead_qualification: 'kit3', meeting_prep: 'kit3', content_social: 'kit3'
+            };
+            const STACK_BY_LEAK = {
+                email_triage: ['make', 'jotform'], support_tickets: ['make', 'jotform'],
+                crm_data_entry: ['systeme', 'make'], invoicing: ['systeme', 'make'],
+                lead_qualification: ['jotform', 'systeme'], meeting_prep: ['jotform', 'systeme'],
+                content_social: ['make', 'chipradar'], other: ['make', 'chipradar']
+            };
+            const LEAK_BY_WORKFLOW_NAME = {
+                'Email Triage + Routing': 'email_triage',
+                'Support Ticket Summarization': 'support_tickets',
+                'CRM Auto-Population': 'crm_data_entry',
+                'Invoice Follow-Up Automation': 'invoicing',
+                'Lead Intake + Qualification': 'lead_qualification',
+                'Meeting Prep Assistant': 'meeting_prep',
+                'Social Content Scheduler': 'content_social'
+            };
+
+            function kitFor(rec) {
+                const leak = rec.leak || LEAK_BY_WORKFLOW_NAME[rec.name] || 'other';
+                const kit = SAILAB_KITS[KIT_BY_LEAK[leak]];
+                const stackKeys = STACK_BY_LEAK[leak].slice();
+                if (!stackKeys.includes('chipradar')) stackKeys.push('chipradar');
+                return { kit: kit, stack: stackKeys.map(function(k) { return SAILAB_TOOLS[k]; }) };
+            }
 
             function track(event, data) {
                 if (typeof window.track === 'function') {
@@ -278,13 +327,24 @@
             }
 
             function renderRecommendation(rec) {
+                const m = kitFor(rec);
+                const stackItems = m.stack.map(function(t) {
+                    return '<a href="' + t.url + '" target="_blank" rel="noopener" style="color:var(--user-bubble, #2dd4bf);">' + t.label + '</a> — ' + t.blurb;
+                }).join('<br>');
+                const stats = rec.typical_hours
+                    ? '<div class="stats">Typical savings: ' + rec.typical_hours + ' hrs/week · Estimated value: ' + rec.monthly_value + '/mo · Payback: ' + rec.payback_weeks + ' weeks</div>'
+                    : '';
                 return `
                     <div class="recommendation-card">
                         <h3>${rec.name}</h3>
                         <p>${rec.description}</p>
-                        <div class="price">${rec.price}</div>
-                        <div class="stats">Typical savings: ${rec.typical_hours} hrs/week · Estimated value: ${rec.monthly_value}/mo · Payback: ${rec.payback_weeks} weeks</div>
-                        <a href="${rec.url}" class="btn btn-primary" target="_blank" rel="noopener" data-track="buy_click" data-target="${rec.name}">View Details →</a>
+                        ${stats}
+                        <p style="margin:0.75rem 0 0.25rem;"><strong>Best fit: ${m.kit.name}</strong> — ${m.kit.price}</p>
+                        <p style="margin:0 0 0.5rem; color:var(--text-secondary, #94a3b8);">${m.kit.why} One-afternoon install.</p>
+                        <a href="${m.kit.checkout || m.kit.url}" class="btn btn-primary" data-track="buy_click" data-target="${m.kit.name}">Get the Kit →</a>
+                        <p style="margin:0.9rem 0 0.25rem;"><strong>Tools to pair it with</strong></p>
+                        <div style="font-size:0.9rem; color:var(--text-secondary, #94a3b8); line-height:1.6;">${stackItems}</div>
+                        <p style="margin:0.9rem 0 0; font-size:0.85rem; color:var(--text-muted, #64748b);">Over the next two weeks I'll send you 4 short emails with setup walkthroughs for your exact use case — unsubscribe in one click.</p>
                     </div>
                 `;
             }
@@ -405,7 +465,7 @@
                         if (data.follow_up_prompt) addBubble(data.follow_up_prompt, false);
                         renderFollowupInput();
                         track('email_capture', {page: '/diagnostic-chat', source: 'diagnostic-chat', target: data.recommendation.name});
-                        track('cta_click', {page: '/diagnostic-chat', source: 'diagnostic-chat', target: data.recommendation.url});
+                        track('cta_click', {page: '/diagnostic-chat', source: 'diagnostic-chat', target: data.recommendation.name});
                     } else if (data.type === 'followup') {
                         addBubble(data.message, false);
                         renderFollowupInput();

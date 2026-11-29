@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How a Map-Reduce Cron Dispatcher Ended Our Nightly Timeout Cascade — Shayne's AI Lab</title>
+    <meta name="description" content="When sequential overnight batch jobs hit cascading timeouts, a map-reduce dispatcher with per-task retry cushioning solved it permanently. Here&#x27;s the code and the architecture.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css">
+    <meta property="og:title" content="How a Map-Reduce Cron Dispatcher Ended Our Nightly Timeout Cascade — Shayne's AI Lab">
+    <meta property="og:description" content="When sequential overnight batch jobs hit cascading timeouts, a map-reduce dispatcher with per-task retry cushioning solved it permanently. Here&#x27;s the code and the architecture.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/map-reduce-cron-dispatcher">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "How a Map-Reduce Cron Dispatcher Ended Our Nightly Timeout Cascade",
+        "description": "When sequential overnight batch jobs hit cascading timeouts, a map-reduce dispatcher with per-task retry cushioning solved it permanently. Here&#x27;s the code and the architecture.",
+        "url": "https://shaynesailab.com/blog/map-reduce-cron-dispatcher/",
+        "datePublished": "2026-12-01",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; }
+        .article-body th, .article-body td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .article-body th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        .article-body td { color: var(--text-secondary); font-size: 0.95rem; }
+        .article-body .affiliate-disclosure { border-left: 2px solid var(--brand-amber); padding: 0.5rem 1rem; margin-bottom: var(--space-lg); background: var(--brand-amber-soft); border-radius: 4px; }
+        .article-body a.affiliate-link { color: var(--brand-teal-light); text-decoration: underline; text-decoration-style: dotted; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/>
+                    <path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/>
+                    <defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                </svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
+                <li><a href="/templates" role="menuitem">Templates</a></li>
+                <li><a href="/resources" role="menuitem">Tools</a></li>
+                <li><a href="/starter-kit" role="menuitem">Free Starter Kit</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Blog</span>
+            <h1>How a Map-Reduce Cron Dispatcher Ended Our Nightly Timeout Cascade</h1>
+            <p class="article-meta">December 01, 2026</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p><em>Disclosure: Some links in this article are affiliate links. If you purchase through them, I may earn a commission at no extra cost to you. This does not affect my editorial assessment.</em></p>
+
+<h2>The Failure Mode</h2>
+
+<p>Every night at 3 AM, a single Python script kicked off four sequential batch jobs: re-index the knowledge store, audit the content pipeline, run market-intelligence analysis, and verify that all inference endpoints were healthy. Sequential made sense on paper — easy to reason about, one log file, simple error handling.</p>
+
+<p>In practice, it was a cascade waiting to happen.</p>
+
+<p>Job 2 (content audit) occasionally hit a slow upstream API and crept past its 5-minute window. That pushed Job 3 out of its slot. By the time Job 4 started, the overnight window was closing and the fallback-endpoint health check — the one job you actually <em>need</em> to complete, since it tells you whether tomorrow's inference is going to work — was racing a timeout it couldn't win. Some mornings we woke up to stale data. Worse, we woke up to <em>no data and no alert</em>, because the entire script had been killed by the cron daemon's job-timeout fence before it ever reached the notification block at the bottom.</p>
+
+<p>The pattern is common: sequential batch jobs are a single point of failure. One slow task starves everything downstream, and the final aggregate — the summary, the alert, the report — never ships.</p>
+
+<h2>The Architecture Fix: Map-Reduce Every Night</h2>
+
+<p>The solution is a <strong>map-reduce dispatcher</strong>. Instead of one script running four steps, you have one <em>parent</em> that maps N independent tasks into subprocesses, each with its own timeout and retry budget, then reduces their results into a single summary that <em>always</em> ships — even when individual tasks fail.</p>
+
+<p>Here's the skeleton. The parent defines a task registry: each entry is a name, a command list, a per-task timeout, and a retry count. Nothing shared between tasks — they're isolated processes that touch separate files or APIs.</p>
+
+<pre><code class="language-python">TASKS = {
+    "content_audit": {
+        "cmd": ["python3", "scripts/audit_pipeline.py"],
+        "timeout": 300,
+        "retries": 2,
+    },
+    "market_intel": {
+        "cmd": ["python3", "scripts/market_intel.py"],
+        "timeout": 300,
+        "retries": 2,
+    },
+    "endpoint_health": {
+        "cmd": ["python3", "scripts/health_check.py"],
+        "timeout": 120,
+        "retries": 3,  # this one matters — give it more rope
+    },
+}</code></pre>
+
+<p>The dispatcher loops over the registry, spawns each task via <code>subprocess.run()</code> with <code>timeout=</code>, and logs the outcome. If a task returns non-zero or times out, it retries up to its budget with a sleep gap — transient API blips get absorbed without taking down the whole run.</p>
+
+<pre><code class="language-python">def run_task(name: str, spec: dict) -&gt; dict:
+    for attempt in range(1, spec["retries"] + 2):
+        try:
+            r = subprocess.run(spec["cmd"], capture_output=True,
+                               text=True, timeout=spec["timeout"])
+            if r.returncode == 0:
+                return {"status": "ok", "attempts": attempt}
+        except subprocess.TimeoutExpired:
+            if attempt &lt;= spec["retries"]:
+                time.sleep(10)
+                continue
+            return {"status": "timeout", "attempts": attempt}
+    return {"status": "failed"}</code></pre>
+
+<p>The reduce step is deliberately dumb — count OK vs. failed, build a one-line summary, and <em>always</em> fire the notification. A failed task is a signal; a missing summary is a black hole.</p>
+
+<pre><code class="language-python">ok = sum(1 for r in results if r["status"] == "ok")
+failed = len(results) - ok
+summary = f"OverNight: {ok} OK, {failed} failed"
+if failed:
+    send_alert(summary + "\n" + failure_details)</code></pre>
+
+<p>The key insight: the notification is <strong>outside the retry loop</strong>. It fires whether tasks succeed or fail. You'd rather wake up to "2 OK, 1 failed — content audit timed out after 3 attempts" than to silence. Silence is the worst possible monitoring signal.</p>
+
+<h2>Why This Beats Sequential Scripts</h2>
+
+<ol>
+<li><strong>Isolation.</strong> Task A's timeout doesn't touch Task B's clock. Each gets its own wall-time budget.</li>
+<li><strong>Retry cushioning.</strong> Transient failures (API 503, DNS blip, disk-I/O contention) resolve on retry without human intervention. The dispatcher absorbs them.</li>
+<li><strong>Always-ship summary.</strong> Even when everything burns, you get a Telegram message saying so. You never wonder "did the cron even run?"</li>
+<li><strong>Observability.</strong> Per-task attempt counts, elapsed seconds, and error snippets all land in a structured JSON log. You can graph timeouts over time and spot degrading endpoints before they fail outright.</li>
+</ol>
+
+<h2>The SQLite Sidecar: State That Survives Restarts</h2>
+
+<p>There's one more piece that makes this pattern production-grade: a <strong>SQLite vault</strong> that persists task state across runs. When the dispatcher starts, it checks a <code>run_state</code> table for the last successful completion per task. If the content audit failed at 03:14 and the dispatcher is restarted at 06:00, it picks up <em>only</em> the failed task — not the full suite.</p>
+
+<pre><code class="language-sql">CREATE TABLE run_state (
+    task_name TEXT PRIMARY KEY,
+    last_ok_ts TEXT,
+    last_status TEXT,
+    consecutive_failures INTEGER DEFAULT 0
+);</code></pre>
+
+<p>Combined with a <code>WHERE consecutive_failures &lt; 3</code> gate before re-attempting, this prevents infinite retry loops and gives you a clean handoff between the automated dispatcher and the human who wakes up to the alert.</p>
+
+<h2>What We Run Now</h2>
+
+<p>The dispatcher currently orchestrates four independent overnight tasks — each isolated, each retry-cushioned, each contributing to a single summary that hits Telegram at the end of the run. The 3 AM window went from "will it finish?" to "it finished, here's the report" with zero human intervention on a typical night.</p>
+
+<hr>
+
+<p><strong>Get the code:</strong> The Anti-Timeout Map-Reduce Cron &amp; SQLite Vault AgentKit ships the full dispatcher, the SQLite state schema, the Telegram alert wiring, and a YAML-based task registry so you can add your own tasks without touching Python. <a href="/products#kit-1">Grab it here →</a> ($49).</p>
+
+<p><strong>Live telemetry:</strong> See real-time API endpoint latency and uptime scorecards at <a href="https://chipradar.io" target="_blank" rel="noopener">chipradar.io</a> — the same data our health-check task queries every night.</p>
+
+                <div class="cta-box" style="background:var(--bg-glass);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:2rem 0;text-align:center;">
+<h3 style="margin-top:0;">Put This Into Practice</h3>
+<p style="color:var(--text-muted);margin-bottom:1rem;">Get the full code, configs, and wiring in one kit.</p>
+<p style="margin:0;">
+<a href="/products#kit-1" class="btn btn-primary">Get the Kit →</a>
+<a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live Telemetry on ChipRadar →</a>
+</p>
+</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Share This Article</span>
+            <p style="color:var(--text-muted);">If you found this useful, share it with someone else.</p>
+            <p style="margin-bottom:var(--space-md);">
+                <a href="https://twitter.com/intent/tweet?text=How%20a%20Map-Reduce%20Cron%20Dispatcher%20Ended%20Our%20Nightly%20Timeout%20Cascade&url=https://shaynesailab.com/blog/map-reduce-cron-dispatcher" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on Twitter</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shaynesailab.com/blog/map-reduce-cron-dispatcher" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on LinkedIn</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>More Tools & Comparisons</h2>
+            <a href="/blog" class="btn btn-secondary">Back to Blog</a>
+            <a href="/starter-kit" class="btn btn-primary">Get the Free Starter Kit</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/templates">Templates</a></li>
+                <li><a href="/resources">Tools</a></li>
+                <li><a href="/starter-kit">Free Starter Kit</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <li><a href="/privacy">Privacy</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+    </footer>
+    <script>
+        const mobileBtn = document.querySelector('.mobile-menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+        if (mobileBtn && navLinks) {
+            mobileBtn.addEventListener('click', () => {
+                const isOpen = navLinks.style.display === 'flex';
+                navLinks.style.display = isOpen ? 'none' : 'flex';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '100%';
+                navLinks.style.left = '0';
+                navLinks.style.right = '0';
+                navLinks.style.background = 'var(--bg-glass)';
+                navLinks.style.backdropFilter = 'blur(14px)';
+                navLinks.style.padding = '1rem 1.5rem';
+                navLinks.style.borderBottom = '1px solid var(--border)';
+                navLinks.style.gap = '0.75rem';
+                mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+            });
+        }
+    </script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+    <script src="/scripts/conversion.js" defer></script>
+</body>
+</html>

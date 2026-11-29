@@ -7,7 +7,8 @@
  *
  * Behavior:
  * - Parse diagnostic form answers
- * - Map biggest_time_leak to a recommended workflow + kit/custom path
+ * - Map biggest_time_leak to a recommended workflow + best-fit AgentKit template + affiliate tool stack
+ * - Every result path is self-serve: kit card, paired tools, and notice of the 4-email follow-up sequence (no scheduling offers, no bespoke engagements)
  * - Calculate hours saved / payback based on company size
  * - Generate an HTML email report
  * - Send via AgentMail API from revenueclaw@agentmail.to
@@ -17,61 +18,105 @@
 const FROM_INBOX = 'revenueclaw@agentmail.to';
 const AGENTMAIL_BASE = 'https://api.agentmail.to/v0';
 
+// ── Self-serve catalog: AgentKit templates + approved affiliate tool stack ──
+// Approved fixed prices — the report must never invent per-user numbers.
+const KIT1_CHECKOUT_URL = "https://buy.stripe.com/8x27sL6GV6tF9zWh05bwk04";
+const KIT2_CHECKOUT_URL = "https://buy.stripe.com/aFa6oHe9n05h8vS6lrbwk05";
+const KIT3_CHECKOUT_URL = "https://buy.stripe.com/aFadR99T719l4fC25bbwk06";
+
+const KITS = {
+  kit1: {
+    name: 'Anti-Timeout Map-Reduce Cron & SQLite Vault Starter Kit',
+    price: '$49',
+    url: 'https://shaynesailab.com/products#kit-1',
+    checkout: KIT1_CHECKOUT_URL,
+    why: 'Scheduled triage, anti-timeout routing, and a local SQLite vault so email and support queues stop eating your day.',
+  },
+  kit2: {
+    name: 'SHA-256 Pricing-Diff & Alert Radar',
+    price: '$69',
+    url: 'https://shaynesailab.com/products#kit-2',
+    checkout: KIT2_CHECKOUT_URL,
+    why: 'Hash-verified diff tracking with instant alerts — catches silent changes in invoices, CRM records, prices, and any monitored data.',
+  },
+  kit3: {
+    name: 'Multi-Node OpenClaw Orchestrator & QA Bundle',
+    price: '$149',
+    url: 'https://shaynesailab.com/products#kit-3',
+    checkout: KIT3_CHECKOUT_URL,
+    why: 'Run lead scoring, meeting prep, and content pipelines across multiple nodes with built-in QA checks.',
+  },
+};
+
+const TOOLS = {
+  make: { label: 'Make.com', url: 'https://www.make.com/en/register?pc=shaynesailab', blurb: 'No-code automation for the heavy lifting' },
+  systeme: { label: 'Systeme.io', url: 'https://systeme.io/?sa=sa0276953399649997f67b394093749db6052a7a4b', blurb: 'Funnels, email, and CRM in one platform' },
+  jotform: { label: 'Jotform', url: 'https://www.jotform.com/?partner=revenueclaw', blurb: 'Form capture that feeds your automations' },
+  chipradar: { label: 'ChipRadar.io', url: 'https://chipradar.io', blurb: 'Free AI compute & API price telemetry' },
+};
+
 const WORKFLOW_MAP = {
   email_triage: {
     name: 'Email Triage + Routing',
     sentence: 'sort and route incoming emails automatically',
-    hasKit: true,
-    kitPrice: '$597',
+    kit: KITS.kit1,
+    stack: [TOOLS.make, TOOLS.jotform],
     typicalHours: { '1-10': [3, 5], '11-50': [5, 8], '51-100': [8, 12], '100+': [10, 15] },
     paybackWeeks: { '1-10': [6, 10], '11-50': [4, 8], '51-100': [3, 6], '100+': [3, 5] },
   },
   lead_qualification: {
     name: 'Lead Intake + Qualification',
     sentence: 'score and respond to every new lead automatically',
-    hasKit: false,
+    kit: KITS.kit3,
+    stack: [TOOLS.jotform, TOOLS.systeme],
     typicalHours: { '1-10': [2, 4], '11-50': [4, 6], '51-100': [6, 10], '100+': [8, 12] },
     paybackWeeks: { '1-10': [5, 10], '11-50': [4, 8], '51-100': [3, 6], '100+': [3, 5] },
   },
   support_tickets: {
     name: 'Support Ticket Summarization',
     sentence: 'summarize, route, and suggest answers for support tickets',
-    hasKit: false,
+    kit: KITS.kit1,
+    stack: [TOOLS.make, TOOLS.jotform],
     typicalHours: { '1-10': [2, 4], '11-50': [3, 5], '51-100': [5, 8], '100+': [6, 10] },
     paybackWeeks: { '1-10': [6, 12], '11-50': [5, 10], '51-100': [4, 8], '100+': [3, 6] },
   },
   crm_data_entry: {
     name: 'CRM Auto-Population',
     sentence: 'capture contacts and deals from email into your CRM automatically',
-    hasKit: false,
+    kit: KITS.kit2,
+    stack: [TOOLS.systeme, TOOLS.make],
     typicalHours: { '1-10': [2, 3], '11-50': [3, 5], '51-100': [5, 8], '100+': [6, 10] },
     paybackWeeks: { '1-10': [6, 12], '11-50': [5, 10], '51-100': [4, 8], '100+': [3, 6] },
   },
   invoicing: {
     name: 'Invoice Follow-Up Automation',
     sentence: 'chase unpaid invoices automatically with escalating reminders',
-    hasKit: false,
+    kit: KITS.kit2,
+    stack: [TOOLS.systeme, TOOLS.make],
     typicalHours: { '1-10': [1, 2], '11-50': [2, 3], '51-100': [3, 5], '100+': [4, 6] },
     paybackWeeks: { '1-10': [4, 8], '11-50': [3, 6], '51-100': [2, 4], '100+': [2, 4] },
   },
   meeting_prep: {
     name: 'Meeting Prep Assistant',
     sentence: 'generate briefs for meetings in under 2 minutes',
-    hasKit: false,
+    kit: KITS.kit3,
+    stack: [TOOLS.jotform, TOOLS.systeme],
     typicalHours: { '1-10': [1, 2], '11-50': [2, 3], '51-100': [3, 4], '100+': [3, 5] },
     paybackWeeks: { '1-10': [6, 12], '11-50': [5, 10], '51-100': [4, 8], '100+': [3, 6] },
   },
   content_social: {
     name: 'Social Content Scheduler',
     sentence: 'draft and queue social content from relevant sources',
-    hasKit: false,
+    kit: KITS.kit3,
+    stack: [TOOLS.make, TOOLS.chipradar],
     typicalHours: { '1-10': [1, 2], '11-50': [2, 4], '51-100': [3, 5], '100+': [4, 6] },
     paybackWeeks: { '1-10': [8, 16], '11-50': [6, 12], '51-100': [5, 10], '100+': [4, 8] },
   },
   other: {
     name: 'Custom Operations Workflow',
     sentence: 'automate the specific operational work draining your team',
-    hasKit: false,
+    kit: KITS.kit2,
+    stack: [TOOLS.make, TOOLS.chipradar],
     typicalHours: { '1-10': [2, 4], '11-50': [4, 6], '51-100': [6, 8], '100+': [8, 12] },
     paybackWeeks: { '1-10': [6, 12], '11-50': [5, 10], '51-100': [4, 8], '100+': [3, 6] },
   },
@@ -100,26 +145,26 @@ function monthlyValue(companySize, workflow) {
   return `$${monthly.toLocaleString()}`;
 }
 
+function toolStack(workflow) {
+  const list = workflow.stack.slice();
+  if (!list.includes(TOOLS.chipradar)) list.push(TOOLS.chipradar);
+  return list;
+}
+
 function buildReportHtml(data, workflow) {
   const name = formatName(data.email);
-  const tools = Array.isArray(data.tools) && data.tools.length
-    ? data.tools.join(', ')
-    : 'Email / common ops tools';
+  const kit = workflow.kit;
+  const stackItems = toolStack(workflow).map(t =>
+    `<a href="${t.url}" style="color:#2dd4bf;">${t.label}</a> — ${t.blurb}`
+  ).join('<br>');
 
-  const ctaKit = workflow.hasKit
-    ? `<p style="margin: 24px 0;">
-        <strong>Start with the self-install kit.</strong><br>
-        The ${workflow.name} Kit costs ${workflow.kitPrice}. If you're comfortable editing a config file, you can install it in one afternoon and start saving hours this week.
+  const kitCard = `<p style="margin: 24px 0;">
+        <strong>Best fit for you: ${kit.name}</strong> — ${kit.price}<br>
+        ${kit.why}<br>
+        One-afternoon install: edit one config file, run the included checklist, and the work of ${workflow.sentence} starts happening on its own this week.
       </p>
       <p style="margin: 18px 0;">
-        <a href="https://shaynesailab.com/templates/email-triage-kit" style="display:inline-block; background:#2dd4bf; color:#0f172a; padding:12px 24px; border-radius:8px; text-decoration:none; font-weight:600;">View the Kit</a>
-      </p>`
-    : `<p style="margin: 24px 0;">
-        <strong>Request a custom build.</strong><br>
-        The ${workflow.name} is best built around your exact tools (like ${tools}). I can scope it, quote a fixed price, and deliver it in 1–2 weeks.
-      </p>
-      <p style="margin: 18px 0;">
-        <a href="mailto:support@shaynesailab.com?subject=Custom%20workflow%20scoping%20for%20${encodeURIComponent(data.role || 'ops')}" style="display:inline-block; background:#2dd4bf; color:#0f172a; padding:12px 24px; border-radius:8px; text-decoration:none; font-weight:600;">Request a Custom Build</a>
+        <a href="${kit.checkout || kit.url}" style="display:inline-block; background:#2dd4bf; color:#0f172a; padding:12px 24px; border-radius:8px; text-decoration:none; font-weight:600;">Get the Kit</a>
       </p>`;
 
   return `<!DOCTYPE html>
@@ -148,16 +193,31 @@ function buildReportHtml(data, workflow) {
             <strong>${workflow.name}</strong><br>
             A team your size typically saves <strong>${hoursRange(data.company_size, workflow)} hours per week</strong> with this workflow.
             At $35/hour, that's about <strong>${monthlyValue(data.company_size, workflow)} per month</strong> in reclaimed time.
-            Most teams see payback in <strong>${paybackRange(data.companySize, workflow)} weeks</strong>.
+            Most teams see payback in <strong>${paybackRange(data.company_size, workflow)} weeks</strong>.
           </p>
           
           <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:20px; margin-bottom:24px;">
             <h3 style="margin:0 0 12px; font-size:16px; color:#f8fafc;">Your best next step</h3>
-            ${ctaKit}
+            ${kitCard}
           </div>
-          
+
+          <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:20px; margin-bottom:24px;">
+            <h3 style="margin:0 0 8px; font-size:16px; color:#f8fafc;">Tools to pair it with</h3>
+            <p style="margin:0; color:#94a3b8; font-size:14px; line-height:1.6;">
+              ${stackItems}<br>
+              <span style="color:#64748b; font-size:11px;">Some links are affiliate links — we may earn a commission if you sign up through them, at no extra cost to you.</span>
+            </p>
+          </div>
+
+          <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:20px; margin-bottom:24px;">
+            <h3 style="margin:0 0 8px; font-size:16px; color:#f8fafc;">What happens next</h3>
+            <p style="margin:0; color:#94a3b8; font-size:14px; line-height:1.6;">
+              Over the next two weeks I'll send you 4 short emails with setup walkthroughs for your exact use case — unsubscribe in one click.
+            </p>
+          </div>
+
           <p style="color:#94a3b8; font-size:14px; line-height:1.6;">
-            Not ready to decide? Just reply to this email with your #1 question and I'll answer personally.
+            Questions while you install? Just reply to this email with your #1 question and I'll answer personally.
           </p>
           
           <hr style="border:0; border-top:1px solid #334155; margin:24px 0;">
@@ -175,9 +235,8 @@ function buildReportHtml(data, workflow) {
 
 function buildReportText(data, workflow) {
   const name = formatName(data.email);
-  const nextStep = workflow.hasKit
-    ? `Start with the self-install kit.\nThe ${workflow.name} Kit costs ${workflow.kitPrice}. View it here: https://shaynesailab.com/templates/email-triage-kit`
-    : `Request a custom build.\nThe ${workflow.name} is best built around your exact setup. Email me to scope it: support@shaynesailab.com`;
+  const kit = workflow.kit;
+  const stackLines = toolStack(workflow).map(t => `${t.label}: ${t.url}`).join('\n');
 
   return `Your AI Ops Diagnostic Report
 
@@ -192,9 +251,17 @@ Estimated monthly value: ${monthlyValue(data.company_size, workflow)}
 Typical payback: ${paybackRange(data.company_size, workflow)} weeks
 
 Your best next step:
-${nextStep}
+${kit.name} — ${kit.price}
+${kit.why}
+One-afternoon self-install. Get the kit: ${kit.checkout || kit.url}
 
-Not ready to decide? Reply to this email with your #1 question and I'll answer personally.
+Tools to pair it with:
+${stackLines}
+(Some links are affiliate links — we may earn a commission if you sign up through them, at no extra cost to you.)
+
+Over the next two weeks I'll send you 4 short emails with setup walkthroughs for your exact use case — unsubscribe in one click.
+
+Questions while you install? Reply to this email with your #1 question and I'll answer personally.
 
 — Shayne
 Shayne's AI Lab
@@ -227,7 +294,8 @@ async function sendReport(data, env) {
   const html = buildReportHtml(data, workflow);
   const text = buildReportText(data, workflow);
 
-  const apiKey = env.AGENTMAIL_API_KEY;
+  // Empty-string fallback: no credential belongs in a staged product copy. Missing env key throws below.
+  const apiKey = env.AGENTMAIL_API_KEY || '';
   if (!apiKey) {
     throw new Error('AGENTMAIL_API_KEY not configured');
   }

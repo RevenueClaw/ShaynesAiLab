@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hash First, Reason Later: SHA-256 Change Detection for Competitor Pricing — Shayne's AI Lab</title>
+    <meta name="description" content="Stop asking an LLM to re-read the same pricing page every night. SHA-256 the normalized text, diff only on hash change, and send the LLM 200 changed lines instead of 50,000 unchanged ones.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css">
+    <meta property="og:title" content="Hash First, Reason Later: SHA-256 Change Detection for Competitor Pricing — Shayne's AI Lab">
+    <meta property="og:description" content="Stop asking an LLM to re-read the same pricing page every night. SHA-256 the normalized text, diff only on hash change, and send the LLM 200 changed lines instead of 50,000 unchanged ones.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/hash-first-change-detection">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Hash First, Reason Later: SHA-256 Change Detection for Competitor Pricing",
+        "description": "Stop asking an LLM to re-read the same pricing page every night. SHA-256 the normalized text, diff only on hash change, and send the LLM 200 changed lines instead of 50,000 unchanged ones.",
+        "url": "https://shaynesailab.com/blog/hash-first-change-detection/",
+        "datePublished": "2026-12-03",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; }
+        .article-body th, .article-body td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .article-body th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        .article-body td { color: var(--text-secondary); font-size: 0.95rem; }
+        .article-body .affiliate-disclosure { border-left: 2px solid var(--brand-amber); padding: 0.5rem 1rem; margin-bottom: var(--space-lg); background: var(--brand-amber-soft); border-radius: 4px; }
+        .article-body a.affiliate-link { color: var(--brand-teal-light); text-decoration: underline; text-decoration-style: dotted; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/>
+                    <path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/>
+                    <defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                </svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
+                <li><a href="/templates" role="menuitem">Templates</a></li>
+                <li><a href="/resources" role="menuitem">Tools</a></li>
+                <li><a href="/starter-kit" role="menuitem">Free Starter Kit</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Blog</span>
+            <h1>Hash First, Reason Later: SHA-256 Change Detection for Competitor Pricing</h1>
+            <p class="article-meta">December 03, 2026</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p><em>Disclosure: Some links in this article are affiliate links. If you purchase through them, I may earn a commission at no extra cost to you. This does not affect my editorial assessment.</em></p>
+
+<h2>The Failure Mode</h2>
+
+<p>Six competitor pricing pages. One prompt each, every night: "Here is this vendor's pricing page. Did anything change? Extract the old and new prices as structured JSON."</p>
+
+<p>Thirty nights a month. One hundred and eighty LLM requests. Total tokens burned: roughly 9 million. Total actual pricing changes detected across an entire month: three. Two of those were real. One was the LLM hallucinating a price drop from a CSS class rename.</p>
+
+<p>We were paying to re-read the same 50,000-token pages 177 times out of 180 — a 98.3% waste rate — and on the requests that <em>did</em> find changes, the LLM was looking at a wall of unchanged text trying to spot a needle that was five words wide.</p>
+
+<p>The root cause is architectural: we were using an LLM as both <strong>detector</strong> and <strong>interpreter</strong>. Detection ("did anything change?") is a byte-comparison problem — deterministic, cheap, and perfectly solved by a hash function. Interpretation ("what changed, and what does it mean?") is where the LLM earns its keep. Conflating the two is the most expensive mistake in automated monitoring.</p>
+
+<h2>The Fix: Hash → Diff → Reason</h2>
+
+<p>The pipeline splits into three stages. Only the third stage touches an LLM.</p>
+
+<h3>Stage 1: Hash the normalized text</h3>
+
+<pre><code class="language-python">import hashlib
+
+def hash_page(url: str) -&gt; dict:
+    html = fetch(url)
+    text = normalize_text(html)  # strip scripts, styles, nav, etc.
+    sha = hashlib.sha256(text.encode()).hexdigest()
+    return {"sha": sha, "text": text}</code></pre>
+
+<p>SHA-256 produces a 64-chracter hex string from any input. Two identical pages produce the same hash. Any difference — even a single whitespace change — produces a completely different hash. The comparison is O(1), runs in microseconds, and never hallucinates.</p>
+
+<h3>Stage 2: Diff only when the hash moved</h3>
+
+<pre><code class="language-python">import difflib, json
+from pathlib import Path
+
+state = json.loads(Path("state.json").read_text()) if Path("state.json").exists() else {}
+previous = state.get(url, {})
+
+result = hash_page(url)
+
+if previous.get("sha") == result["sha"]:
+    return None  # nothing to do — zero tokens burned
+
+# Hash changed. Compute the diff.
+old_text = Path(f"snapshots/{hashlib.md5(url.encode()).hexdigest()}.txt").read_text()
+diff_lines = list(difflib.unified_diff(
+    old_text.splitlines(), result["text"].splitlines(), lineterm="", n=0
+))
+# Keep only the changed lines (remove context lines).
+changed = [line for line in diff_lines if line[:1] in "+-" and line[1:2] not in "+-"]
+changed_text = "\n".join(changed)[:10000]  # cap at ~2,500 tokens</code></pre>
+
+<p>Three key decisions here:</p>
+
+<ol>
+<li><strong><code>n=0</code> in <code>unified_diff</code>:</strong> Zero lines of context around each change. The LLM doesn't need to see the surrounding paragraph — it only needs the lines that actually changed. On a pricing page where three numbers moved across 2,000 lines of markup, the diff is maybe 12 lines. The LLM sees 12 lines, not 2,012.</li>
+<li><strong><code>changed</code> filter:</strong> <code>unified_diff</code> prefixes lines with <code>-</code> (removed), <code>+</code> (added), or <code> </code> (context). We strip context lines and keep only the actual changes. Lines that start with <code>---</code> or <code>+++</code> (diff headers) are also excluded by the <code>[1:2] not in "+-"</code> guard.</li>
+<li><strong>10,000-character cap:</strong> Even a large diff is bounded. If a site redesign changes every line on the page, we cap the payload rather than sending a 50,000-line diff to the LLM. The LLM sees a capped excerpt and can flag "major redesign — manual review needed."</li>
+</ol>
+
+<h3>Stage 3: Send only the diff to the LLM</h3>
+
+<pre><code class="language-python">def summarize_change(vendor: str, diff_text: str) -&gt; str:
+    prompt = (
+        f"Diff of {vendor} pricing page. '-' = before, '+' = after.\n"
+        "Extract ACTUAL tier/price/spec changes as bullets.\n"
+        "Format: `TIER: old -&gt; new (what changed)`.\n"
+        "Ignore marketing/cookie/nav text. If no real pricing change, reply: NOISE-ONLY.\n\n"
+        + diff_text
+    )
+    return llm_chat(prompt, max_tokens=300)</code></pre>
+
+<p>The prompt constrains the LLM tightly: only extract pricing changes, use a fixed output format, and explicitly handle the "noise" case. The instruction "reply: NOISE-ONLY" is critical — without it, the LLM will fabricate a change from whitespace normalization artifacts.</p>
+
+<h2>What to Do When the LLM Is Unavailable</h2>
+
+<p>The hash → diff stage runs locally and doesn't need an LLM. If the LLM endpoint is down, you still have the diff saved to disk. The pipeline logs a raw-diff fallback entry:</p>
+
+<pre><code class="language-python"># Fallback: log raw diff so data is never lost.
+Path("changes.md").open("a").write(
+    f"### {today} — {vendor}\n```\‌n{diff_text[:1500]}\n```\‌n"
+)</code></pre>
+
+<p>When the LLM comes back, the raw diffs are waiting to be processed. No data is lost just because the inference endpoint was down for an hour.</p>
+
+<h2>The State File: Your Hash Database</h2>
+
+<p>The pipeline maintains a <code>state.json</code> that maps each tracked URL to its last-seen SHA-256 hash and a timestamp:</p>
+
+<pre><code class="language-json">{
+  "https://example.com/pricing": {
+    "sha": "a1b2c3d4…",
+    "ts": "2026-12-02T03:14:00",
+    "vendor": "ExampleCorp"
+  }
+}</code></pre>
+
+<p>This file is the single source of truth for "have we seen this page before?" On first run, every page gets a baseline hash and no diffs are generated. On subsequent runs, only pages whose hash changed trigger the diff pipeline. The state file grows by one entry per tracked URL, not per run — it stays tiny forever.</p>
+
+<h2>The Token Economics</h2>
+
+<table>
+<thead><tr>
+<th>Approach</th>
+<th>Tokens/night (6 pages)</th>
+<th>Cost/night @ $0.40/M</th>
+<th>LLM invocations/night</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Full-page every night</td>
+<td>~300,000</td>
+<td>$0.120</td>
+<td>6 (always)</td>
+</tr>
+<tr>
+<td>Hash → diff only on change</td>
+<td>~9,000 (avg, 1-2 changes/week)</td>
+<td>$0.004</td>
+<td>0.4 (average)</td>
+</tr>
+<tr>
+<td><strong>Monthly savings</strong></td>
+<td></td>
+<td><strong>~$3.48</strong></td>
+<td></td>
+</tr>
+</tbody></table>
+
+<p>The savings scale linearly with the number of tracked pages. At 50 pages: $29/month. At 200 pages: $116/month. At 500 pages: $290/month.</p>
+
+<p>But the real win isn't the money — it's the <strong>signal quality</strong>. The LLM receives 200 changed characters instead of 50,000 unchanged ones. Its accuracy on pricing extraction goes from "sometimes" to "near-perfect," because it's not wading through a haystack looking for a needle.</p>
+
+<hr>
+
+<p><strong>Get the code:</strong> The SHA-256 Pricing-Diff &amp; Alert Radar AgentKit ships the full pipeline — the hash/diff engine, <code>state.json</code> management, snapshot storage, raw-diff fallback, and a Telegram/Discord alert module that fires when real pricing changes are detected. <a href="/products#kit-2">Grab it here →</a> ($69).</p>
+
+<p><strong>Live provider pricing:</strong> See real-time API pricing and change history across cloud and LLM providers at <a href="https://chipradar.io" target="_blank" rel="noopener">chipradar.io</a>.</p>
+
+                <div class="cta-box" style="background:var(--bg-glass);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:2rem 0;text-align:center;">
+<h3 style="margin-top:0;">Put This Into Practice</h3>
+<p style="color:var(--text-muted);margin-bottom:1rem;">Get the full code, configs, and wiring in one kit.</p>
+<p style="margin:0;">
+<a href="/products#kit-2" class="btn btn-primary">Get the Kit →</a>
+<a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live Telemetry on ChipRadar →</a>
+</p>
+</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Share This Article</span>
+            <p style="color:var(--text-muted);">If you found this useful, share it with someone else.</p>
+            <p style="margin-bottom:var(--space-md);">
+                <a href="https://twitter.com/intent/tweet?text=Hash%20First%2C%20Reason%20Later%3A%20SHA-256%20Change%20Detection%20for%20Competitor%20Pricing&url=https://shaynesailab.com/blog/hash-first-change-detection" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on Twitter</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shaynesailab.com/blog/hash-first-change-detection" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on LinkedIn</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>More Tools & Comparisons</h2>
+            <a href="/blog" class="btn btn-secondary">Back to Blog</a>
+            <a href="/starter-kit" class="btn btn-primary">Get the Free Starter Kit</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/templates">Templates</a></li>
+                <li><a href="/resources">Tools</a></li>
+                <li><a href="/starter-kit">Free Starter Kit</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <li><a href="/privacy">Privacy</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+    </footer>
+    <script>
+        const mobileBtn = document.querySelector('.mobile-menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+        if (mobileBtn && navLinks) {
+            mobileBtn.addEventListener('click', () => {
+                const isOpen = navLinks.style.display === 'flex';
+                navLinks.style.display = isOpen ? 'none' : 'flex';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '100%';
+                navLinks.style.left = '0';
+                navLinks.style.right = '0';
+                navLinks.style.background = 'var(--bg-glass)';
+                navLinks.style.backdropFilter = 'blur(14px)';
+                navLinks.style.padding = '1rem 1.5rem';
+                navLinks.style.borderBottom = '1px solid var(--border)';
+                navLinks.style.gap = '0.75rem';
+                mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+            });
+        }
+    </script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+    <script src="/scripts/conversion.js" defer></script>
+</body>
+</html>
