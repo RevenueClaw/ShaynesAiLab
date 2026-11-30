@@ -5,5 +5,6 @@ https://www.shaynesailab.com/* https://shaynesailab.com/:splat 301
 /diagnostic/* /diagnostic/:splat 200
 /diagnostic-chat/* /diagnostic-chat/:splat 200
 /free-guide /cheatsheet 301
-/* /404.html 404
+/free-guide/ /cheatsheet 301
 /media /press 301
+/* /404.html 404
