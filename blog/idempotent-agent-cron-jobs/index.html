@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idempotent Cron Jobs for AI Agents: Retry Without Regret — Shayne's AI Lab</title>
+    <meta name="description" content="Designing agent tasks that can safely re-run: unique constraints, dedupe keys, state machines, and exactly-once effects on external services">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
+    <meta property="og:title" content="Idempotent Cron Jobs for AI Agents: Retry Without Regret — Shayne's AI Lab">
+    <meta property="og:description" content="Designing agent tasks that can safely re-run: unique constraints, dedupe keys, state machines, and exactly-once effects on external services">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/idempotent-agent-cron-jobs">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Idempotent Cron Jobs for AI Agents: Retry Without Regret -- Shayne's AI Lab",
+        "description": "Designing agent tasks that can safely re-run: unique constraints, dedupe keys, state machines, and exactly-once effects on external services",
+        "url": "https://shaynesailab.com/blog/idempotent-agent-cron-jobs/",
+        "datePublished": "2026-11-30",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; }
+        .article-body th, .article-body td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .article-body th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        .article-body td { color: var(--text-secondary); font-size: 0.95rem; }
+        .article-body .affiliate-disclosure { border-left: 2px solid var(--brand-amber); padding: 0.5rem 1rem; margin-bottom: var(--space-lg); background: var(--brand-amber-soft); border-radius: 4px; }
+        .article-body a.affiliate-link { color: var(--brand-teal-light); text-decoration: underline; text-decoration-style: dotted; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/><path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/services" role="menuitem">Services</a></li>
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
+                <li><a href="/resources" role="menuitem">Resources</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Blog</span>
+            <h1>Idempotent Cron Jobs for AI Agents: Retry Without Regret</h1>
+            <p class="article-meta">November 30, 2026</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p><em>Disclosure: some links in this post are affiliate links. If you buy through them, Shayne's AI Lab earns a commission at no extra cost to you.</em></p>
+
+<h2>Quick Verdict</h2>
+<p>Idempotency for agent cron jobs is not a library you install — it's a dedupe key plus a unique constraint plus a lease, and it costs you about 30 lines of SQLite. If your agent touches money, email, or tickets, build that before you build anything else.</p>
+
+<h2>Overview: The Retry Problem Is a Design Problem</h2>
+<p>The failure mode is boring and predictable. A cron job fires at 09:00. Your agent calls a model, writes a row, posts to Slack, and creates a Stripe invoice. At 09:01 the process is killed — OOM, network partition, container eviction, or your LLM call just ran past the timeout. Cron fires again at 09:05. Now you have two invoices.</p>
+<p>Retries are not the bug. Retries are the only reason your pipeline survives at all. The bug is that the job's <em>identity</em> was tied to the run instead of the work. Fix that and retries become free.</p>
+
+<h3>1. Derive a dedupe key from the work, not the clock</h3>
+<p>Bad key: <code>run_id</code> or <code>datetime.now()</code>. Good key: a hash of what the job is actually about.</p>
+<pre><code>key = sha256(f"{source}:{external_id}:{window_start}".encode()).hexdigest()</code></pre>
+<p>For a daily digest, <code>window_start</code> is the date. For a webhook-driven task, it's the upstream event ID. If the same logical work arrives twice, it produces the same key — that's the whole trick.</p>
+
+<h3>2. Enforce it in the database, not in your head</h3>
+<pre><code>CREATE TABLE jobs (
+  dedupe_key TEXT PRIMARY KEY,
+  status     TEXT NOT NULL DEFAULT 'pending',
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  claimed_at TEXT,
+  result     TEXT
+);</code></pre>
+<p><code>PRIMARY KEY</code> on <code>dedupe_key</code> means the second writer loses. Use <code>INSERT OR IGNORE</code> and check <code>rowcount</code> — if it's 0, someone already owns this work.</p>
+
+<h3>3. Use a lease, not a boolean</h3>
+<p>A plain <code>status='running'</code> flag deadlocks the moment a worker crashes mid-run. Store <code>claimed_at</code> and treat a claim older than your lease (say 10 minutes) as reclaimable. That gives you at-least-once execution with a bounded blast radius, which is the strongest guarantee you can actually get.</p>
+
+<h3>4. External services: at-least-once plus idempotency keys</h3>
+<p>You cannot get exactly-once over HTTP. What you get is an outbox: write the intent to SQLite first, send, then mark sent. If the API supports idempotency keys — Stripe, Slack's <code>client_msg_id</code>, most payment and ticketing APIs — pass your dedupe key as that value. If it doesn't, reconcile on the next run by querying for the record you think you created.</p>
+
+<h2>Head-to-Head: Where to Put Your Dedupe Check</h2>
+<table>
+<thead><tr><th>Mechanism</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+<tbody>
+<tr><td>SQLite unique index + lease</td><td>Zero infra, transactional, survives restarts, easy to inspect with <code>sqlite3</code></td><td>Single-writer; needs a shared volume or one node</td></tr>
+<tr><td>Redis <code>SETNX</code> + TTL</td><td>Fast, multi-node, trivial API</td><td>TTL expiry silently re-opens the window; not durable unless AOF is on</td></tr>
+<tr><td>n8n static data / execution dedupe</td><td>Built in, no code, self-host is free</td><td>Per-workflow scope; lost on container rebuild unless the volume is persisted</td></tr>
+<tr><td><a href="https://www.make.com/en/register?pc=shaynesailab" class="affiliate-link">Make.com</a> Data Stores</td><td>Key-based upsert with no code, good for non-engineers</td><td>Operations count against your quota; you're on their scheduler and their retry semantics</td></tr>
+<tr><td>Managed queues (SQS FIFO, Cloud Tasks)</td><td>Dedupe ID handled for you, scales horizontally</td><td>Dedupe windows are short — SQS FIFO is 5 minutes — so it's a retry guard, not a state store</td></tr>
+</tbody>
+</table>
+<p>For state machines, <a href="https://try.web.clickup.com/0vmcctxnm95e" class="affiliate-link">ClickUp</a> works as a human-readable job ledger: one task per dedupe key, statuses as your state machine, custom field for <code>claimed_at</code>. It's slower than SQLite and it's an API call per transition, but ops teams can see and unstick stuck jobs without opening a terminal. If your agent triggers off meeting transcripts, <a href="https://fireflies.ai/?fpr=shayne10" class="affiliate-link">Fireflies.ai</a> webhooks can fire more than once for the same transcript — dedupe on the transcript ID before you do anything downstream.</p>
+
+<h2>Price Comparison</h2>
+<table>
+<thead><tr><th>Option</th><th>Cost</th><th>Notes</th></tr></thead
+            </div>
+        </div>
+    </section>
+
+    <!-- Inline email capture CTA -->
+    <section class="section" style="text-align:center;background:var(--bg-glass);border:1px solid var(--border);border-radius:12px;margin:2rem auto;max-width:600px;padding:2rem 1.5rem;">
+        <h3 style="margin-bottom:0.5rem;">Get Weekly Ops Tips</h3>
+        <p style="color:var(--text-muted);margin-bottom:1rem;font-size:0.9rem;">Free automation workflows, tool comparisons, and ops templates — once a week, no spam.</p>
+        <form id="blog-subscribe-form" style="display:flex;gap:0.5rem;max-width:400px;margin:0 auto;">
+            <input type="email" name="email" placeholder="you@example.com" required style="flex:1;padding:0.6rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font-size:0.9rem;">
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;flex-shrink:0;">Subscribe</button>
+        </form>
+        <p style="margin-top:0.5rem;font-size:0.78rem;color:var(--text-dim);">No spam, ever. <a href="/privacy">Privacy policy</a>.</p>
+        <div id="blog-subscribe-success" style="display:none;"><p style="color:var(--brand-green);">✓ Check your email!</p></div>
+    </section>
+
+    <script>
+    document.addEventListener('DOMContentLoaded',function(){var f=document.getElementById('blog-subscribe-form');if(!f)return;f.addEventListener('submit',async function(e){e.preventDefault();var em=this.querySelector('input[type=email]').value;var b=this.querySelector('button');b.disabled=true;b.textContent='Sending...';try{var r=await fetch('/api/starter-kit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,source:'blog-cta'})});if(r.ok){f.style.display='none';document.getElementById('blog-subscribe-success').style.display='block'}}catch(e){}b.disabled=false;b.textContent='Subscribe'})});
+    </script>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Share This Article</span>
+            <p style="color:var(--text-muted);">If you found this useful, share it with someone else.</p>
+            <p style="margin-bottom:var(--space-md);">
+                <a href="https://twitter.com/intent/tweet?text=Idempotent Cron Jobs for AI Agents: Retry Without Regret%20—%20a%20practical%20comparison%20for%20ops%20teams&url=https://shaynesailab.com/blog/idempotent-agent-cron-jobs" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on Twitter</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shaynesailab.com/blog/idempotent-agent-cron-jobs" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on LinkedIn</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>Put This Into Production</h2>
+            <a href="/products" class="btn btn-primary">Browse the AgentKits ($49+)</a>
+            <a href="/cheatsheet" class="btn btn-secondary">Get the Free Cheatsheet</a>
+            <a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live AI Compute Telemetry</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/services">Services</a></li>
+                <li><a href="/products">Products</a></li>
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-top:0.5rem;">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
+    </footer>
+    <script>
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
+    </script>
+    <script src="/scripts/conversion.js?v=20261130a" defer></script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+</body>
+</html>

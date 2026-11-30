@@ -1,10 +1,10 @@
 [
   {
-    "title": "Claude Code vs Cursor vs Codex: Which Agentic Coder Fits Your Ops Stack?",
-    "slug": "claude-code-vs-cursor-vs-codex",
+    "title": "Idempotent Cron Jobs for AI Agents: Retry Without Regret",
+    "slug": "idempotent-agent-cron-jobs",
     "date": "2026-11-30",
-    "description": "Hands-on comparison of agentic coding tools for automation work: repo awareness, terminal access, pricing, and where each wins",
-    "url": "/blog/claude-code-vs-cursor-vs-codex"
+    "description": "Designing agent tasks that can safely re-run: unique constraints, dedupe keys, state machines, and exactly-once effects on external services",
+    "url": "/blog/idempotent-agent-cron-jobs"
   },
   {
     "title": "Routing Work Across Three Heterogeneous Nodes Without Losing Your Mind",

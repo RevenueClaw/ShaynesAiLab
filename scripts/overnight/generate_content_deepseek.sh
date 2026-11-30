@@ -267,7 +267,7 @@ PYEOF
         <div class="container">
             <span class="section-label">Keep Exploring</span>
             <h2>Put This Into Production</h2>
-            <a href="/products" class="btn btn-primary">Browse the AgentKits ($49+)</a>
+            <a href="/products" class="btn btn-primary">Browse the AgentKits (\$49+)</a>
             <a href="/cheatsheet" class="btn btn-secondary">Get the Free Cheatsheet</a>
             <a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live AI Compute Telemetry</a>
         </div>

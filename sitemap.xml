@@ -41,7 +41,7 @@
     <changefreq>yearly</changefreq>
   </url>
   <url>
-    <loc>https://shaynesailab.com/blog/claude-code-vs-cursor-vs-codex</loc>
+    <loc>https://shaynesailab.com/blog/idempotent-agent-cron-jobs</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>

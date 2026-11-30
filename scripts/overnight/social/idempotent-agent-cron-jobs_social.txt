@@ -1,0 +1,7 @@
+📝 NEW: Idempotent Cron Jobs for AI Agents: Retry Without Regret
+
+A practical, no-hype comparison for ops teams.
+
+Read the full comparison → https://shaynesailab.com/blog/idempotent-agent-cron-jobs
+
+#AITools #OpsTools #Automation
