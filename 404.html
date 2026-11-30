@@ -46,6 +46,7 @@
                 <li><a href="/about" role="menuitem">About</a></li>
                 <li><a href="/contact" role="menuitem">Contact</a></li>
             </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
         </div>
     </nav>
 
@@ -86,5 +87,28 @@
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
     <!-- END Cloudflare Web Analytics -->
     <script src="/scripts/conversion.js" defer></script>
+    <script>
+        (function(){
+            const mobileBtn = document.querySelector('.mobile-menu-btn');
+            const navLinks = document.querySelector('.nav-links');
+            if (mobileBtn && navLinks) {
+                mobileBtn.addEventListener('click', () => {
+                    const isOpen = navLinks.style.display === 'flex';
+                    navLinks.style.display = isOpen ? 'none' : 'flex';
+                    navLinks.style.flexDirection = 'column';
+                    navLinks.style.position = 'absolute';
+                    navLinks.style.top = '100%';
+                    navLinks.style.left = '0';
+                    navLinks.style.right = '0';
+                    navLinks.style.background = 'var(--bg-glass)';
+                    navLinks.style.backdropFilter = 'blur(14px)';
+                    navLinks.style.padding = '1rem 1.5rem';
+                    navLinks.style.borderBottom = '1px solid var(--border)';
+                    navLinks.style.gap = '0.75rem';
+                    mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+                });
+            }
+        })();
+    </script>
 </body>
 </html>

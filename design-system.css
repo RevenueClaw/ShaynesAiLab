@@ -1,6 +1,7 @@
 /* Shayne's AI Lab — Shared Design System v3 */
 
 :root {
+  --nav-height: 78px;
   /* Palette: warmer, richer dark mode with stronger accents */
   --bg: #080d16;
   --bg-soft: #0c1220;
@@ -137,7 +138,7 @@ a { color: var(--brand-teal-light); }
 /* Navigation */
 nav {
   position: fixed;
-  top: 0;
+  top: var(--sailab-bar-h, 0px);
   left: 0;
   right: 0;
   z-index: 1000;
@@ -1029,6 +1030,16 @@ footer p { font-size: 0.875rem; color: var(--text-muted); margin: var(--space-xs
 
 @media (max-width: 768px) {
   .nav-links { display: none; }
+  .nav-links[style*="display: flex"] {
+    position: fixed !important;
+    top: calc(var(--sailab-bar-h, 0px) + var(--nav-height, 78px)) !important;
+    left: 0 !important; right: 0 !important;
+    z-index: 1050 !important;
+    background: rgba(11, 17, 32, 0.97) !important;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 12px 32px rgba(2,6,23,.5);
+    margin: 0;
+  }
   .mobile-menu-btn { display: block; }
   nav .container { padding: 0 18px; }
 

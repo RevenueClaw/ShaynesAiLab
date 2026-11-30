@@ -85,7 +85,14 @@
             trackCTA(GUIDE_URL, 'announcement-bar');
         });
         document.body.appendChild(bar);
-        document.body.style.paddingTop = (bar.offsetHeight + 8) + 'px';
+        var applyBarOffset = function() {
+            var h = bar.offsetHeight;
+            document.documentElement.style.setProperty('--sailab-bar-h', h + 'px');
+            document.body.style.paddingTop = h + 'px';
+        };
+        applyBarOffset();
+        window.addEventListener('resize', applyBarOffset);
+        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(applyBarOffset); }
     }
 
     // ── Floating action button ───────────────────────────────────────────────
