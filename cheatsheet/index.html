@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The OpenClaw Anti-Timeout &amp; Multi-Node Routing Cheatsheet — Free | Shayne's AI Lab</title>
+    <meta name="description" content="One-page reference: atomic cron dispatch, HTML-strip prefilter, hash-before-LLM change detection, heterogeneous node routing matrix, and deterministic QA gates for OpenClaw agent swarms.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css">
+    <meta property="og:title" content="The OpenClaw Anti-Timeout &amp; Multi-Node Routing Cheatsheet">
+    <meta property="og:description" content="One page: cron dispatch, hash-first detection, routing matrix, QA gates.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/cheatsheet">
+    <style>
+        .cheat { max-width: 860px; margin: 0 auto; }
+        .cheat section { margin-bottom: 2.2rem; }
+        .cheat h2 { font-size: 1.35rem; margin-bottom: 0.6rem; }
+        .cheat h2 .n { color: var(--brand-teal-light); font-family: ui-monospace, Menlo, Consolas, monospace; margin-right: 0.5rem; }
+        .cheat pre { background: #0b1120; border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.6; }
+        .cheat code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+        .cheat table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .cheat th, .cheat td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; }
+        .cheat th { background: var(--bg-card); }
+        .rule { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 0.7rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/>
+                    <defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                </svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/services" role="menuitem">Services</a></li>
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" role="menuitem">Blog</a></li>
+                <li><a href="/resources" role="menuitem">Resources</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container">
+            <span class="section-label">Free Cheatsheet</span>
+            <h1>Anti-Timeout &amp; Multi-Node Routing <span class="text-gradient">Cheatsheet</span></h1>
+            <p class="hero-subtitle">The six patterns that keep a home-scale OpenClaw swarm shipping unattended: bounded cron dispatch, token-diet ingestion, hash-first change detection, capability-aware routing, deterministic QA gates, and revert-safe deploys. One page — keep it in your terminal tab.</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container cheat">
+
+            <section>
+                <h2><span class="n">01</span>One work item per cron tick</h2>
+                <p class="rule">Never let a batch queue own your scheduler window. Claim exactly one item, process it, exit. The next tick claims the next. A hung item is reclaimed after its heartbeat goes stale — nothing starves.</p>
+                <pre><code>BUDGET_S = 540  # leave cushion under the scheduler cap
+item = claim_one(db)          # atomic UPDATE ... WHERE status='pending'
+if not item: exit(0)
+try:
+    result = handle(item)     # network timeout < BUDGET_S
+    finish(item, result)
+finally:
+    log_exit(item, elapsed()) # one line per run = audit trail</code></pre>
+            </section>
+
+            <section>
+                <h2><span class="n">02</span>Strip the HTML before you pay the LLM</h2>
+                <p class="rule">Raw feeds and emails are 70–95% markup noise. Normalize to text first, cap the payload, then decide. No LLM sees a page your regex could answer.</p>
+                <pre><code>text = re.sub(r'&lt;(script|style).*?&lt;/\1&gt;', ' ', raw, flags=re.S|re.I)
+text = html.unescape(re.sub(r'&lt;[^&gt;]+&gt;', ' ', text))
+text = re.sub(r'\s+', ' ', text).strip()[:3000]   # token ceiling</code></pre>
+            </section>
+
+            <section>
+                <h2><span class="n">03</span>Hash first, reason later</h2>
+                <p class="rule">Change detection belongs in SHA-256, not in a prompt. Snapshot the stripped text; only when the hash moves do you diff — and only when the diff is not cosmetic do you run extraction.</p>
+                <pre><code>h = sha256(text.encode()).hexdigest()
+if h != prev[pid].get("sha"):
+    diff = line_diff(prev_text, text)
+    events += extract(diff) if not noise_only(diff) else []
+    prev[pid] = {"sha": h, "text": text}</code></pre>
+            </section>
+
+            <section>
+                <h2><span class="n">04</span>The routing matrix</h2>
+                <p class="rule">Three heterogeneous nodes beat one big box when every task lands where it is cheapest to run. Route by capability first, then cost, then thermals.</p>
+                <table>
+                    <tr><th>Task shape</th><th>Route to</th><th>Why</th></tr>
+                    <tr><td>Interactive / frontier reasoning</td><td>API model</td><td>Quality gates everything customer-facing</td></tr>
+                    <tr><td>Bulk nightly generation</td><td>Local GPU worker</td><td>Free tokens, only useful off-hours</td></tr>
+                    <tr><td>Watchdogs, fallback gateway, embeddings</td><td>Efficient SBC / Pi node</td><td>Always-on at pennies; keep big boards cool</td></tr>
+                    <tr><td>x86-only wheels, heavy CPU crunch</td><td>Worker with native arch</td><td>Never emulate what you can execute</td></tr>
+                    <tr><td>Runaway processes (thermal spikes)</td><td>Kill-on-sight cron</td><td>A watchdog beats an OOM every time</td></tr>
+                </table>
+            </section>
+
+            <section>
+                <h2><span class="n">05</span>Python &gt; LLM for validation</h2>
+                <p class="rule">Anything a deterministic script can assert, an LLM should never be trusted to check. QA gates run on every output before a human (or another agent) sees it.</p>
+                <pre><code>assert no_broken_internal_links(html)
+assert no_unresolved_placeholders(html)   # {{ ... }} / TODO
+assert valid_tag_nesting(html)
+assert prices_from_db_only(rows)           # numbers never come from prose</code></pre>
+            </section>
+
+            <section>
+                <h2><span class="n">06</span>Revert-safe deploys</h2>
+                <p class="rule">Snapshot, deploy, verify key URLs return 200, auto-revert on any failure. The rollback you can name in one sentence is the rollback that works at 3 AM.</p>
+                <pre><code>git rev-parse HEAD &gt; .deploy-snapshot      # 1. snapshot
+rsync -a --delete build/ deploy-target/    # 2. ship
+for url in $KEY_URLS; do curl -fsI "$url" &gt;/dev/null || { revert; alert; }; done</code></pre>
+            </section>
+
+            <div style="text-align:center; margin-top:2.5rem;">
+                <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:1rem;">Want these already wired, tested, and installed? That is exactly what the AgentKits are.</p>
+                <a href="/products" class="btn btn-primary">Browse the AgentKits →</a>
+                <a href="/diagnostic-chat" class="btn btn-secondary">Take the Free Diagnostic</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/services">Services</a></li>
+                <li><a href="/products">Products</a></li>
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/cheatsheet">Cheatsheet</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/privacy">Privacy</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+    </footer>
+</body>
+</html>

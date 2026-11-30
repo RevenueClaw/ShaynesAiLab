@@ -1,3 +1,16 @@
 scripts/logs/
 scripts/product_handler.env
 scripts/products/data/
+
+# internal-only (unpublished 2026-11-29): server scripts, state, logs, strategy docs
+scripts/*.py
+scripts/*.json
+scripts/__pycache__/
+scripts/logs/
+scripts/products/guides/
+outreach/
+model-training-data/
+references/
+PIVOT_CONCEPT.md
+KILL_SWITCH.md
+GOOGLE-SHEETS-SETUP.md
