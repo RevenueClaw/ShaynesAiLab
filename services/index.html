@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://shaynesailab.com/services">
     <meta name="twitter:card" content="summary_large_image">
     <style>
-        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 3rem 0; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin: 3rem 0; }
         @media (max-width: 900px) { .pricing-grid { grid-template-columns: 1fr; } }
         .pricing-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; position: relative; display: flex; flex-direction: column; transition: border-color .2s; }
         .pricing-card:hover { border-color: var(--brand-teal-light); }
@@ -77,7 +77,7 @@
             </h1>
             <p style="max-width:600px; margin:1rem auto; color:var(--text-muted);">
                 Stop piecing together agent infrastructure from blog posts. 
-                Buy a production OpenClaw AgentKit ($49–$149) and your own AI agent installs it in an afternoon — 
+                Buy a production AgentKit ($49–$149) — pure Python + SQLite for Claude Code, Cursor, Codex, n8n, cron or OpenClaw — and your own AI agent installs it in an afternoon — 
                 self-serve source, docs, and install prompts included. One-off custom work is waitlisted.
             </p>
         </div>
@@ -92,6 +92,19 @@
             </div>
 
             <div class="pricing-grid">
+                <div class="pricing-card featured">
+                    <h3>Self-Serve AgentKits</h3>
+                    <div class="price">$49&#8211;$149</div>
+                    <p class="desc">Production kits that work with Claude Code, Cursor, Codex, n8n, plain cron &amp; OpenClaw &#8212; pure Python + SQLite, zero lock-in.</p>
+                    <ul>
+                        <li>Kit 01: Anti-Timeout Map-Reduce Cron &amp; SQLite Vault ($49)</li>
+                        <li>Kit 02: SHA-256 Competitor Pricing-Diff &amp; Alert Radar ($69)</li>
+                        <li>Kit 03: Multi-Node Orchestrator &amp; QA Bundle ($149)</li>
+                        <li>INSTALL_WITH_YOUR_AGENT.md + CLAUDE.md / .cursorrules / AGENTS.md auto-detect</li>
+                        <li>doctor.py pre-flight + self-tests, 14-day guarantee</li>
+                    </ul>
+                    <a href="/products" class="btn btn-primary">Browse AgentKits &#8594;</a>
+                </div>
                 <div class="pricing-card">
                     <span class="waitlist-badge">Waitlist — Q2 2027</span>
                     <h3>Swarm Architecture Audit</h3>
@@ -103,37 +116,6 @@
                         <li>Safety gates, loop guards, failure modes</li>
                         <li>Reliability runbook + prioritized fix list</li>
                         <li>Written report delivered, one follow-up thread</li>
-                    </ul>
-                    <a href="#audit-waitlist" class="btn btn-secondary">Join the Waitlist</a>
-                </div>
-
-                <div class="pricing-card">
-                    <span class="waitlist-badge">Waitlist — Q2 2027</span>
-                    <h3>Growth</h3>
-                    <div class="price">$1,500 <span>/mo</span></div>
-                    <p class="desc">Multi-agent system with workflow integration (waitlisted)</p>
-                    <ul>
-                        <li>3 AI agents working together</li>
-                        <li>Custom workflow automations (Make, n8n)</li>
-                        <li>CRM, email, and calendar integration</li>
-                        <li>Monthly optimization + retraining</li>
-                        <li>Slack-based support (same-day response)</li>
-                    </ul>
-                    <a href="#audit-waitlist" class="btn btn-primary">Join the Waitlist</a>
-                </div>
-
-                <div class="pricing-card">
-                    <span class="waitlist-badge">Waitlist — Q2 2027</span>
-                    <h3>Enterprise</h3>
-                    <div class="price">$3,500 <span>/mo</span></div>
-                    <p class="desc">Full AI swarm deployment on your infrastructure (waitlisted)</p>
-                    <ul>
-                        <li>Full agent swarm (5+ specialized agents)</li>
-                        <li>Custom integrations with your stack</li>
-                        <li>On-premise or cloud deployment</li>
-                        <li>Async weekly progress writeups</li>
-                        <li>Priority support (4-hour response)</li>
-                        <li>Dedicated automation engineer</li>
                     </ul>
                     <a href="#audit-waitlist" class="btn btn-secondary">Join the Waitlist</a>
                 </div>
@@ -149,42 +131,6 @@
                 </div>
                 <div class="price-tag">$49–$149</div>
                 <a href="/products" class="btn btn-secondary" style="white-space:nowrap;">Browse AgentKits</a>
-            </div>
-        </div>
-    </section>
-
-    <section class="section section-alt">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-label">Use Cases</span>
-                <h2>What an AI Operator Handles</h2>
-                <p>Based on real deployments — not theory.</p>
-            </div>
-            <div class="use-case-grid">
-                <div class="use-case">
-                    <h4>🎧 Customer Support Agent</h4>
-                    <p>Trains on your knowledge base, answers tickets 24/7, escalates complex issues. One operator replaced a $3,500/mo agency.</p>
-                </div>
-                <div class="use-case">
-                    <h4>📝 Content &amp; SEO Engine</h4>
-                    <p>Researches keywords, writes optimized posts, generates meta data. Handles 20+ articles/month autonomously.</p>
-                </div>
-                <div class="use-case">
-                    <h4>📬 Email Triage System</h4>
-                    <p>Reads incoming email, categorizes, drafts replies. You approve before send. Saves 10+ hours/week.</p>
-                </div>
-                <div class="use-case">
-                    <h4>📊 Ops Dashboard</h4>
-                    <p>AI pulls data from your tools, generates reports, and alerts you to anomalies. Custom per your business.</p>
-                </div>
-                <div class="use-case">
-                    <h4>🤝 Lead Qualification</h4>
-                    <p>Chatbot on your site that asks qualifying questions, captures leads, and routes hot ones to your team.</p>
-                </div>
-                <div class="use-case">
-                    <h4>📅 Meeting Intelligence</h4>
-                    <p>Joins calls, transcribes, extracts action items, and pushes to your task manager. Never miss a follow-up.</p>
-                </div>
             </div>
         </div>
     </section>
