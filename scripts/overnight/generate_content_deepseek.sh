@@ -43,26 +43,18 @@ echo "[$(date)] Starting ShayneAiLab DeepSeek content generation..." | tee -a "$
 
 # Article topics — expanded for daily generation
 TOPICS=(
-    '{"topic":"ChatGPT vs Claude vs Gemini: Which AI Assistant Wins for Ops Teams?","slug":"chatgpt-vs-claude-vs-gemini","focus":"Comparing the three major AI assistants for operations tasks — writing, analysis, and automation workflows"}'
-    '{"topic":"Best AI Writing Tools for Ops Teams in 2026","slug":"best-ai-writing-tools","focus":"Comparing Jasper, Copy.ai, Writesonic, and other AI writing tools for operations documentation and communication"}'
-    '{"topic":"AI Code Assistants Compared: GitHub Copilot vs Cursor vs Codeium","slug":"ai-code-assistants","focus":"Comparing three AI coding tools for teams that need automation scripts and integrations"}'
-    '{"topic":"Best AI Image Generators for Business: Midjourney vs DALL-E vs Stable Diffusion","slug":"best-ai-image-generators","focus":"Comparing AI image generation tools for marketing assets, presentations, and social media content"}'
-    '{"topic":"AI Tool Pricing Compared: What Everything Actually Costs in 2026","slug":"ai-tool-pricing","focus":"Monthly cost comparison of popular AI tools including ChatGPT, Claude, Midjourney, Jasper, and more"}'
-    '{"topic":"Make.com vs Zapier vs n8n: Best Automation Platform for Ops","slug":"automation-platforms","focus":"Comparing Make.com, Zapier, and n8n for operations automation — pricing, features, and use cases"}'
-    '{"topic":"Best Free AI Tools for Small Business Operations","slug":"free-ai-tools-ops","focus":"Free and low-cost AI tools that operations teams at 1-50 person companies can use immediately"}'
-    '{"topic":"AI Meeting Assistants Compared: Otter vs Fireflies vs Fathom","slug":"ai-meeting-assistants","focus":"Comparing AI meeting note-taking and transcription tools for teams that want to capture and action meeting content"}'
-    '{"topic":"Make.com for Beginners: Your First 5 Automations","slug":"make-beginners-5-automations","focus":"Step-by-step guide to setting up your first five Make.com automations — email triage, lead capture, invoice alerts, Slack notifications, and data sync"}'
-    '{"topic":"Remote Ops Essentials: Tools Every Remote Team Needs","slug":"remote-ops-essentials","focus":"Essential tools for remote operations teams including communication, project management, automation, and documentation platforms"}'
-    '{"topic":"Small Team CRM Showdown: HubSpot vs Freshsales vs Pipedrive","slug":"small-team-crm-showdown","focus":"Comparing CRMs for 1-50 person teams — HubSpot free tier, Freshsales, and Pipedrive for pipeline management"}'
-    '{"topic":"How to Automate Invoice Processing with Jotform and Make","slug":"automate-invoice-processing","focus":"Building an automated invoice processing workflow using Jotform for intake and Make.com for routing and notifications"}'
-    '{"topic":"AI Content Workflow: From Research to Publication in One Pipeline","slug":"ai-content-workflow","focus":"Building an end-to-end AI content pipeline using automation tools for research, drafting, editing, and publishing"}'
-    '{"topic":"Zapier vs Make vs n8n: When to Use Each Automation Tool","slug":"zapier-vs-make-vs-n8n","focus":"Deep comparison of three leading automation platforms for teams deciding which tool fits their specific use case"}'
-    '{"topic":"Free CRM Options for Small Business in 2026","slug":"free-crm-options-2026","focus":"Comparing free and low-cost CRM options for teams that need pipeline management without enterprise pricing"}'
-    '{"topic":"Best Productivity Monitors for Ops Teams","slug":"productivity-monitors-ops","focus":"Comparing time tracking and productivity tools for remote and hybrid ops teams including Toggl, Clockify, and RescueTime"}'
-    '{"topic":"Systeme.io vs ClickFunnels: Which Funnel Builder for AI Ops?","slug":"systemeio-vs-clickfunnels","focus":"Comparing Systeme.io and ClickFunnels for operations teams building sales funnels and lead capture pages"}'
-    '{"topic":"How Ops Teams Use Notion for SOPs and Onboarding","slug":"notion-sop-onboarding-ops","focus":"Building standard operating procedures and onboarding workflows in Notion for operations teams at growing companies"}'
-    '{"topic":"Systeme.io Pricing: Is It Worth It for Ops Teams?","slug":"systemeio-pricing-guide","focus":"Detailed breakdown of Systeme.io pricing tiers, features, and value for operations teams building automated funnels"}'
-    '{"topic":"Automate Email Triage with Make.com and AI","slug":"automate-email-triage","focus":"Building an email triage system using Make.com automation and AI to classify, route, and prioritize incoming messages"}'
+    '{"topic":"Cron Anti-Timeout: How Map-Reduce Dispatch Ends Nightly Timeout Cascades","slug":"cron-anti-timeout-map-reduce","focus":"Map-reduce cron dispatch with per-task budgets and atomic single-item queues so long batch jobs stop dying on scheduler timeouts"}'
+    '{"topic":"SHA-256 First: Change Detection That Stops Paying LLMs for Noise","slug":"sha256-first-change-detection","focus":"Snapshot hashing before reasoning - SHA-256 change detection for competitor pages, docs, and price monitors so the model only reads real diffs"}'
+    '{"topic":"SQLite Work Queues: Durable Job State for Agents Without a Server","slug":"sqlite-work-queues-for-agents","focus":"SQLite (WAL + FTS5) as the coordination layer for agent jobs: claim rows, heartbeat TTLs, retry bookkeeping, and a searchable audit trail"}'
+    '{"topic":"Local Ollama + Cloud Routing: A Cost-Aware Model Dispatch Table","slug":"ollama-vs-cloud-routing","focus":"Routing matrix across local Ollama models, budget API workhorses, and frontier APIs - capability, context length, cost, and fallback design"}'
+    '{"topic":"AI Agent Failure Modes: What Breaks at 3 AM and How to Catch It","slug":"ai-agent-failure-modes","focus":"Practical failure catalog for autonomous agents - API outages, context overflow, prompt creep, runaway loops - with watchdog and kill-on-sight patterns"}'
+    '{"topic":"Claude Code vs Cursor vs Codex: Which Agentic Coder Fits Your Ops Stack?","slug":"claude-code-vs-cursor-vs-codex","focus":"Hands-on comparison of agentic coding tools for automation work: repo awareness, terminal access, pricing, and where each wins"}'
+    '{"topic":"Idempotent Cron Jobs for AI Agents: Retry Without Regret","slug":"idempotent-agent-cron-jobs","focus":"Designing agent tasks that can safely re-run: unique constraints, dedupe keys, state machines, and exactly-once effects on external services"}'
+    '{"topic":"n8n vs Make vs Zapier for Agent Pipelines in 2026","slug":"n8n-vs-make-vs-zapier-agents","focus":"Comparing workflow platforms as the glue layer around AI agents - webhooks, error handling, self-hosting, and per-task pricing math"}'
+    '{"topic":"Multi-Node Agent Swarms: Routing Tasks Across Three Machines on a Home LAN","slug":"multi-node-agent-swarms","focus":"Orchestrating cheap + powerful nodes (ARM SBC, Pi, GPU laptop): task routing rules, thermal guards, fallback gateways, and zero-token watchdogs"}'
+    '{"topic":"Strip the HTML Before Your LLM Sees It: A 90% Token Diet","slug":"strip-html-before-llm-token-diet","focus":"Pre-filtering feeds, emails, and pages to clean text before model calls - regex + unescape pipelines, size ceilings, and measured cost drops"}'
+    '{"topic":"Best Open-Source AI Stack for Small Ops Teams (2026)","slug":"best-open-source-ai-stack-ops","focus":"Ollama, llama.cpp, vLLM, SQLite, cron - honest comparison of the open-source pieces that run production agent workflows without SaaS pricing"}'
+    '{"topic":"Deterministic QA Gates: Python Checks Before the LLM Acts","slug":"deterministic-qa-gates-agents","focus":"Validation-first agent pipelines - schema checks, link assertion, hash verification - so models only touch judgment calls"}'
 )
 
 API_URL="https://openrouter.ai/api/v1/chat/completions"
@@ -99,14 +91,14 @@ API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 TOPIC = os.environ.get("GEN_TOPIC", "")
 FOCUS = os.environ.get("GEN_FOCUS", "")
 
-system_prompt = "You are a tech blogger for Shayne's AI Lab, a site providing honest AI tool comparisons for ops teams at 1-50 person companies. Write direct, no-nonsense. Be specific about pricing, features, and real-world use cases. Avoid hype and superlatives. Include affiliate links where relevant."
+system_prompt = "You are a technical blogger for Shayne's AI Lab, which sells self-install AgentKits - pure Python + SQLite workflow kits that work with ANY AI agent or automation stack (Claude Code, Cursor, Codex, ChatGPT, n8n, plain cron) and are battle-tested in a production OpenClaw swarm. Write direct, practical posts for ops and engineering teams at 1-50 person companies. Be specific about pricing, code, and real-world trade-offs. No hype, no superlatives, and never pitch consulting, retainers, discovery calls, or workshops. Include affiliate links where relevant."
 
 user_prompt = f"""Write a 500-800 word blog article for shaynesailab.com on the topic: "{TOPIC}"
 
 Focus: {FOCUS}
 
 Requirements:
-- Write for operations leaders at 1-50 person companies
+- Write for ops leaders and builders using any AI agent stack: Claude Code, Cursor, Codex, ChatGPT, n8n, cron, OpenClaw
 - Practical, specific, and genuinely useful
 - No hype, no "revolutionary" language, no superlatives
 - Compare tools honestly — strengths and weaknesses
@@ -120,7 +112,7 @@ Requirements:
 - For ClickUp link use: <a href="https://try.web.clickup.com/0vmcctxnm95e" class="affiliate-link">ClickUp</a>
 - For Fireflies link use: <a href="https://fireflies.ai/?fpr=shayne10" class="affiliate-link">Fireflies.ai</a>
 - Keep the tone neutral, not promotional
-- End with a "Further Reading" section"""
+- End with a "Next Steps" section (h2) whose inline CTAs point ONLY to: our AgentKits (/products#kit-1 - Anti-Timeout Cron & SQLite Vault, $49; /products#kit-2 - SHA-256 Pricing-Diff Radar, $69; /products#kit-3 - Multi-Node Orchestrator & QA Bundle, $149; pick the 1-2 most relevant), the free guide (/cheatsheet - The OpenClaw Anti-Timeout & Multi-Node Routing Cheatsheet), and live compute/API telemetry (https://chipradar.io)."""
 
 payload = {
     'model': 'deepseek/deepseek-v4.1-flash',
@@ -172,7 +164,7 @@ PYEOF
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/design-system.css">
+    <link rel="stylesheet" href="/design-system.css?v=20261130a">
     <meta property="og:title" content="$topic — Shayne's AI Lab">
     <meta property="og:description" content="$(echo "$focus" | head -c 160)">
     <meta property="og:type" content="article">
@@ -216,9 +208,11 @@ PYEOF
                 Shayne's AI Lab
             </a>
             <ul class="nav-links" role="menubar">
+                <li><a href="/services" role="menuitem">Services</a></li>
+                <li><a href="/products" role="menuitem">Products</a></li>
                 <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
-                <li><a href="/resources" role="menuitem">Tools</a></li>
-                <li><a href="/starter-kit" role="menuitem">Free Starter Kit</a></li>
+                <li><a href="/resources" role="menuitem">Resources</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
                 <li><a href="/contact" role="menuitem">Contact</a></li>
             </ul>
             <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
@@ -272,21 +266,22 @@ PYEOF
     <section class="section" style="text-align:center;">
         <div class="container">
             <span class="section-label">Keep Exploring</span>
-            <h2>More Tools & Comparisons</h2>
-            <a href="/blog" class="btn btn-secondary">Back to Blog</a>
-            <a href="/starter-kit" class="btn btn-primary">Get the Free Starter Kit</a>
+            <h2>Put This Into Production</h2>
+            <a href="/products" class="btn btn-primary">Browse the AgentKits ($49+)</a>
+            <a href="/cheatsheet" class="btn btn-secondary">Get the Free Cheatsheet</a>
+            <a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live AI Compute Telemetry</a>
         </div>
     </section>
 
     <footer>
         <div class="container">
             <ul class="footer-links">
+                <li><a href="/services">Services</a></li>
+                <li><a href="/products">Products</a></li>
                 <li><a href="/blog">Blog</a></li>
-                <li><a href="/resources">Tools</a></li>
+                <li><a href="/resources">Resources</a></li>
                 <li><a href="/about">About</a></li>
-                <li><a href="/starter-kit">Free Starter Kit</a></li>
                 <li><a href="/contact">Contact</a></li>
-                <li><a href="/privacy">Privacy</a></li>
             </ul>
             <p>&copy; 2026 Shayne's AI Lab</p>
             <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
@@ -296,6 +291,7 @@ PYEOF
     <script>
         document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
     </script>
+    <script src="/scripts/conversion.js?v=20261130a" defer></script>
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
 </body>
 </html>
