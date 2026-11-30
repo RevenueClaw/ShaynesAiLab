@@ -164,7 +164,7 @@ PYEOF
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/design-system.css?v=20261130a">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
     <meta property="og:title" content="$topic — Shayne's AI Lab">
     <meta property="og:description" content="$(echo "$focus" | head -c 160)">
     <meta property="og:type" content="article">
