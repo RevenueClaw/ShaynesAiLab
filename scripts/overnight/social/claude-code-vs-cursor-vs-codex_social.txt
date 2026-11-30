@@ -1,0 +1,7 @@
+📝 NEW: Claude Code vs Cursor vs Codex: Which Agentic Coder Fits Your Ops Stack?
+
+A practical, no-hype comparison for ops teams.
+
+Read the full comparison → https://shaynesailab.com/blog/claude-code-vs-cursor-vs-codex
+
+#AITools #OpsTools #Automation
