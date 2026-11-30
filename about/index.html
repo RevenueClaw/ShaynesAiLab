@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/design-system.css">
+    <link rel="stylesheet" href="/design-system.css?v=20261130a">
     <style>
         .about-body { max-width: 700px; margin: 0 auto; }
         .about-body p { color: var(--text-secondary); font-size: 1.05rem; line-height: 1.8; margin-bottom: var(--space-md); }
@@ -76,7 +76,7 @@
                 <h2>How We Make Money</h2>
                 <p>Revenue comes from self-serve AgentKit templates ($49–$149) and affiliate links for tools we genuinely recommend. Custom swarm work runs through the architecture-audit waitlist.</p>
                 <ul>
-                    <li><strong>AgentKits:</strong> Production OpenClaw templates you install with your own AI agent.</li>
+                    <li><strong>AgentKits:</strong> pure Python + SQLite templates any AI agent (Claude Code, Cursor, Codex, n8n, OpenClaw) installs in an afternoon.</li>
                     <li><strong>AgentKit Templates:</strong> Self-serve AI agent blueprints for teams that want to build in-house.</li>
                     <li><strong>Affiliate links:</strong> Some tool recommendations include referral links, at no extra cost to you.</li>
                 </ul>
@@ -123,6 +123,6 @@
         document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
     </script>
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
-    <script src="/scripts/conversion.js" defer></script>
+    <script src="/scripts/conversion.js?v=20261130a" defer></script>
 </body>
 </html>

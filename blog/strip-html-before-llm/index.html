@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/design-system.css">
+    <link rel="stylesheet" href="/design-system.css?v=20261130a">
     <meta property="og:title" content="Strip the HTML Before You Pay the LLM: A 90% Token Diet — Shayne's AI Lab">
     <meta property="og:description" content="Feeding raw HTML to an LLM for summarization burns 90% of your tokens on scripts, styles, and nav markup. A 20-line normalization function cuts that to zero. Here&#x27;s the code and the math.">
     <meta property="og:type" content="article">
@@ -265,6 +265,6 @@ def normalize_text(html: str) -&gt; str:
         }
     </script>
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
-    <script src="/scripts/conversion.js" defer></script>
+    <script src="/scripts/conversion.js?v=20261130a" defer></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
     if (window._sailabConversionLoaded) return;
     window._sailabConversionLoaded = true;
 
-    const GUIDE_URL = '/ai-starter-kit';
+    const GUIDE_URL = '/cheatsheet';
     const FORM_ACTION = 'https://api.shaynesailab.com/api/lead-magnet-signup';
     const TRACK_ENDPOINT = 'https://api.shaynesailab.com/api/track';
 
@@ -78,7 +78,7 @@
             lineHeight: '1.4'
         });
         bar.innerHTML = `
-            <span style="font-weight:600;">Free Guide:</span> 27 Ways to Use AI in Your Business — 
+            <span style="font-weight:600;">Free Cheatsheet:</span> Anti-Timeout &amp; Multi-Node Routing for Claude Code, Cursor, Codex, n8n &amp; OpenClaw — 
             <a href="${GUIDE_URL}" style="color:#2dd4bf; text-decoration:underline; font-weight:600;">Get it now →</a>
         `;
         bar.querySelector('a').addEventListener('click', function() {
@@ -101,7 +101,7 @@
         const fab = createEl('a', {
             id: 'sailab-fab',
             href: GUIDE_URL,
-            'aria-label': 'Get the free AI guide'
+            'aria-label': 'Get the free OpenClaw routing cheatsheet'
         }, {
             position: 'fixed',
             bottom: '1.25rem',
@@ -121,7 +121,7 @@
             gap: '0.4rem',
             transition: 'transform 0.15s, box-shadow 0.15s'
         });
-        fab.innerHTML = '🎁 <span>Free Guide</span>';
+        fab.innerHTML = '🧰 <span>Free Cheatsheet</span>';
         fab.addEventListener('click', function() {
             trackCTA(GUIDE_URL, 'floating-fab');
         });
