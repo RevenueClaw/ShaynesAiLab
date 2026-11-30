@@ -10,8 +10,8 @@
             <div class="exit-modal" role="dialog" aria-modal="true" aria-labelledby="exitTitle" style="background:var(--bg-card); border:1px solid var(--brand-teal); border-radius:var(--radius-lg); padding:2rem; max-width:480px; width:100%; text-align:center; position:relative;">
                 <button class="close" id="exitClose" aria-label="Close" style="position:absolute; top:0.75rem; right:1rem; background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
                 <div style="font-size:2.5rem; margin-bottom:0.5rem;">🚀</div>
-                <h3 id="exitTitle" style="margin-bottom:0.75rem;">Wait — Get the Free AI Starter Kit First</h3>
-                <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">Not ready to buy? Get "27 Ways to Use AI in Your Business" plus our best automation ideas. No pitch, just useful stuff.</p>
+                <h3 id="exitTitle" style="margin-bottom:0.75rem;">Wait — Grab the Free Cheatsheet First</h3>
+                <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">Not ready to buy? <strong>The OpenClaw Anti-Timeout &amp; Multi-Node Routing Cheatsheet (Free Guide)</strong> — the six production patterns for Claude Code, Cursor, Codex, n8n &amp; OpenClaw, on one page. Plus "27 Ways to Use AI in Your Business" when you join the list.</p>
                 <form id="exitForm" action="https://api.shaynesailab.com/api/lead-magnet-signup" method="POST">
                     <input type="hidden" name="source" value="${SOURCE}-exit-intent">
                     <input type="email" name="email" placeholder="you@company.com" required style="width:100%; padding:0.8rem 1rem; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); color:var(--text); font-size:1rem; margin-bottom:0.8rem; box-sizing:border-box;">
