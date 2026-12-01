@@ -1,5 +1,12 @@
 [
   {
+    "title": "n8n vs Make vs Zapier for Agent Pipelines in 2026",
+    "slug": "n8n-vs-make-vs-zapier-agents",
+    "date": "2026-12-01",
+    "description": "Comparing workflow platforms as the glue layer around AI agents - webhooks, error handling, self-hosting, and per-task pricing math",
+    "url": "/blog/n8n-vs-make-vs-zapier-agents"
+  },
+  {
     "title": "Idempotent Cron Jobs for AI Agents: Retry Without Regret",
     "slug": "idempotent-agent-cron-jobs",
     "date": "2026-11-30",
