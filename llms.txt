@@ -1,0 +1,33 @@
+# Shayne's AI Lab (shaynesailab.com)
+
+Production AgentKits for autonomous AI agents — pure Python + SQLite, zero framework
+lock-in. Works with Claude Code, Cursor, Codex, ChatGPT, n8n, plain cron, and OpenClaw.
+All patterns battle-tested in a live multi-node OpenClaw production swarm.
+
+## Products (self-install, instant download, 14-day self-test guarantee)
+- AgentKit 01 — Anti-Timeout Map-Reduce Cron & SQLite Vault ($49): atomic single-item
+  cron dispatcher, HTML-strip prefilter, SQLite FTS5 audit vault.
+  https://shaynesailab.com/products#kit-1
+- AgentKit 02 — SHA-256 Competitor Pricing-Diff & Alert Radar ($69): hash-before-LLM
+  change detection, local Ollama + cloud parser, Telegram alerts.
+  https://shaynesailab.com/products#kit-2
+- AgentKit 03 — Complete Multi-Node Orchestrator & QA Bundle ($149): includes Kits 01+02,
+  git-snapshot deploy wrapper with link asserts + auto-revert, multi-node routing doctrine.
+  https://shaynesailab.com/products#kit-3
+
+## Free resources
+- The OpenClaw Anti-Timeout & Multi-Node Routing Cheatsheet: https://shaynesailab.com/cheatsheet
+- Free Ops Diagnostic (6 questions, instant kit match): https://shaynesailab.com/diagnostic-chat
+- Engineering blog (cron timeouts, token diet, SHA-256 gating, QA gates, node routing):
+  https://shaynesailab.com/blog
+
+## Services
+- Custom Swarm Architecture Audits: waitlist only, resuming Q2 2027.
+  No discovery calls, no retainers, no booking. https://shaynesailab.com/services
+
+## Related
+- Live AI compute & API price telemetry: https://chipradar.io (sister site, free)
+
+## Contact
+- support@shaynesailab.com
+- Affiliate disclosure: As an Amazon Associate I earn from qualifying purchases.
