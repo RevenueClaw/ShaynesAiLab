@@ -1,0 +1,75 @@
+{
+  "name": "Shayne's AI Lab",
+  "description": "Self-serve AgentKits for agent operators: anti-timeout cron vaults, SHA-256 pricing-diff radar, multi-node swarm orchestration. One-time $49-$149, 14-day refund, agent-installed.",
+  "url": "https://shaynesailab.com",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Shayne's AI Lab",
+    "url": "https://shaynesailab.com"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/html"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/markdown"
+  ],
+  "skills": [
+    {
+      "id": "agentkit-catalog",
+      "name": "AgentKit catalog",
+      "description": "Kit 01 Anti-Timeout Map-Reduce Cron & SQLite Vault ($49), Kit 02 SHA-256 Pricing-Diff & Alert Radar ($69), Kit 03 Multi-Node Orchestrator & QA Bundle ($149).",
+      "tags": [
+        "commerce",
+        "catalog"
+      ],
+      "examples": [
+        "GET https://shaynesailab.com/products/"
+      ]
+    },
+    {
+      "id": "kit-checkout-api",
+      "name": "Programmatic kit checkout",
+      "description": "POST https://shaynesailab.com/api/v1/kits/buy body {kit_id: '01'|'02'|'03', email} -> {checkout_url (Stripe), session_id, poll_url}. GET /api/v1/kits/status?session_id=... -> awaiting_payment | delivered.",
+      "tags": [
+        "checkout",
+        "agents"
+      ],
+      "examples": [
+        "POST /api/v1/kits/buy {\"kit_id\":\"01\",\"email\":\"buyer@example.com\"}"
+      ]
+    },
+    {
+      "id": "ops-diagnostic-api",
+      "name": "Free automation diagnostic",
+      "description": "POST https://shaynesailab.com/api/diagnostic with workflow-quiz answers -> emailed ops report + best-fit AgentKit recommendation.",
+      "tags": [
+        "diagnostic",
+        "lead"
+      ]
+    },
+    {
+      "id": "self-test-guarantee",
+      "name": "Kit self-test & refund",
+      "description": "Every kit ships bin/doctor.py (preflight: python>=3.11, sqlite FTS5, .env, vault writability) and bin/kit_test.py (green = live). 14-day full refund via reply to delivery email.",
+      "tags": [
+        "quality",
+        "guarantee"
+      ]
+    }
+  ],
+  "x402": {
+    "enabled": false,
+    "note": "Kits settle through Stripe Checkout today; x402/USDC settlement is live on the ChipRadar API: https://chipradar.io/.well-known/agent.json"
+  },
+  "rateLimits": {
+    "note": "edge rate-limiting via Cloudflare; checkout API is keyed per session",
+    "security": "none (public storefront endpoints)"
+  }
+}
