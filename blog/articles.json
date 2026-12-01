@@ -7,41 +7,6 @@
     "url": "/blog/idempotent-agent-cron-jobs"
   },
   {
-    "title": "Routing Work Across Three Heterogeneous Nodes Without Losing Your Mind",
-    "slug": "routing-across-heterogeneous-nodes",
-    "date": "2026-12-05",
-    "description": "When your swarm spans an ARM SBC orchestrator, a Raspberry Pi fallback, and an x86 GPU laptop, every task needs to land on the right node. Here's the routing matrix and dispatch logic.",
-    "url": "/blog/routing-across-heterogeneous-nodes"
-  },
-  {
-    "title": "Python > LLM for Validation: Deterministic QA Gates in an Agent Pipeline",
-    "slug": "python-over-llm-validation",
-    "date": "2026-12-04",
-    "description": "An LLM missed 11 unclosed <div> tags that collapsed a production blog grid. A 60-line Python HTMLParser caught them in under 100ms \u2014 for free.",
-    "url": "/blog/python-over-llm-validation"
-  },
-  {
-    "title": "Hash First, Reason Later: SHA-256 Change Detection for Competitor Pricing",
-    "slug": "hash-first-change-detection",
-    "date": "2026-12-03",
-    "description": "Stop asking an LLM to re-read the same pricing page every night. SHA-256 the normalized text, diff only on hash change, and send the LLM 200 changed lines instead of 50,000 unchanged ones.",
-    "url": "/blog/hash-first-change-detection"
-  },
-  {
-    "title": "Strip the HTML Before You Pay the LLM: A 90% Token Diet",
-    "slug": "strip-html-before-llm",
-    "date": "2026-12-02",
-    "description": "Feeding raw HTML to an LLM for summarization burns 90% of your tokens on scripts, styles, and nav markup. A 20-line normalization function cuts that to zero.",
-    "url": "/blog/strip-html-before-llm"
-  },
-  {
-    "title": "How a Map-Reduce Cron Dispatcher Ended Our Nightly Timeout Cascade",
-    "slug": "map-reduce-cron-dispatcher",
-    "date": "2026-12-01",
-    "description": "When sequential overnight batch jobs hit cascading timeouts, a map-reduce dispatcher with per-task retry cushioning solved it permanently.",
-    "url": "/blog/map-reduce-cron-dispatcher"
-  },
-  {
     "title": "Best AI Writing Tools for Ops Teams in 2026",
     "slug": "best-ai-writing-tools",
     "date": "2026-11-05",

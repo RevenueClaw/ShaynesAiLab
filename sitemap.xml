@@ -46,27 +46,27 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://shaynesailab.com/blog/routing-across-heterogeneous-nodes</loc>
+    
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://shaynesailab.com/blog/python-over-llm-validation</loc>
+    
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://shaynesailab.com/blog/hash-first-change-detection</loc>
+    
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://shaynesailab.com/blog/strip-html-before-llm</loc>
+    
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://shaynesailab.com/blog/map-reduce-cron-dispatcher</loc>
+    
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
