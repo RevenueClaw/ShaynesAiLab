@@ -1,5 +1,12 @@
 [
   {
+    "title": "How a Map-Reduce Cron Dispatcher Ended Our Nightly Timeout Cascade",
+    "slug": "map-reduce-cron-dispatcher",
+    "date": "2026-12-01",
+    "description": "When sequential overnight batch jobs hit cascading timeouts, a map-reduce dispatcher with per-task retry cushioning solved it permanently. Here&#x27;s the code and the architecture.",
+    "url": "/blog/map-reduce-cron-dispatcher"
+  },
+  {
     "title": "n8n vs Make vs Zapier for Agent Pipelines in 2026",
     "slug": "n8n-vs-make-vs-zapier-agents",
     "date": "2026-12-01",
