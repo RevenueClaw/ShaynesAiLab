@@ -41,6 +41,16 @@
     <changefreq>yearly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/multi-node-agent-swarms</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/map-reduce-cron-dispatcher</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/n8n-vs-make-vs-zapier-agents</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
@@ -210,5 +220,4 @@
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
-<url><loc>https://shaynesailab.com/blog/map-reduce-cron-dispatcher</loc></url>
 </urlset>

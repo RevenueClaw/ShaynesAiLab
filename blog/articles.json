@@ -1,5 +1,12 @@
 [
   {
+    "title": "Multi-Node Agent Swarms: Routing Tasks Across Three Machines on a Home LAN",
+    "slug": "multi-node-agent-swarms",
+    "date": "2026-12-02",
+    "description": "Orchestrating cheap + powerful nodes (ARM SBC, Pi, GPU laptop): task routing rules, thermal guards, fallback gateways, and zero-token watchdogs",
+    "url": "/blog/multi-node-agent-swarms"
+  },
+  {
     "title": "How a Map-Reduce Cron Dispatcher Ended Our Nightly Timeout Cascade",
     "slug": "map-reduce-cron-dispatcher",
     "date": "2026-12-01",

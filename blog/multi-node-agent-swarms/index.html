@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Node Agent Swarms: Routing Tasks Across Three Machines on a Home LAN — Shayne's AI Lab</title>
+    <meta name="description" content="Orchestrating cheap + powerful nodes (ARM SBC, Pi, GPU laptop): task routing rules, thermal guards, fallback gateways, and zero-token watchdogs">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
+    <meta property="og:title" content="Multi-Node Agent Swarms: Routing Tasks Across Three Machines on a Home LAN — Shayne's AI Lab">
+    <meta property="og:description" content="Orchestrating cheap + powerful nodes (ARM SBC, Pi, GPU laptop): task routing rules, thermal guards, fallback gateways, and zero-token watchdogs">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/multi-node-agent-swarms">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Multi-Node Agent Swarms: Routing Tasks Across Three Machines on a Home LAN -- Shayne's AI Lab",
+        "description": "Orchestrating cheap + powerful nodes (ARM SBC, Pi, GPU laptop): task routing rules, thermal guards, fallback gateways, and zero-token watchdogs",
+        "url": "https://shaynesailab.com/blog/multi-node-agent-swarms/",
+        "datePublished": "2026-12-02",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; }
+        .article-body th, .article-body td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .article-body th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        .article-body td { color: var(--text-secondary); font-size: 0.95rem; }
+        .article-body .affiliate-disclosure { border-left: 2px solid var(--brand-amber); padding: 0.5rem 1rem; margin-bottom: var(--space-lg); background: var(--brand-amber-soft); border-radius: 4px; }
+        .article-body a.affiliate-link { color: var(--brand-teal-light); text-decoration: underline; text-decoration-style: dotted; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/><path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/services" role="menuitem">Services</a></li>
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
+                <li><a href="/resources" role="menuitem">Resources</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Blog</span>
+            <h1>Multi-Node Agent Swarms: Routing Tasks Across Three Machines on a Home LAN</h1>
+            <p class="article-meta">December 02, 2026</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p><em>Disclosure: some links in this post are affiliate links. If you buy through them, Shayne's AI Lab earns a commission at no extra cost to you. We only link tools we've run in production.</em></p>
+
+<h2>Quick Verdict</h2>
+<p>A three-node home LAN swarm works when the always-on ARM box owns the queue and every worker advertises capability tags. Make the GPU laptop a worker, never the coordinator — it sleeps, throttles, and takes your queue down with it.</p>
+
+<h2>Overview</h2>
+<p>Three machines is the sweet spot for a small team: one cheap always-on coordinator, one mid-tier worker, one expensive burst worker. The failure mode is almost never compute — it's routing. A job lands on the laptop, the lid closes, and the queue stalls silently for six hours.</p>
+
+<table>
+  <thead>
+    <tr><th>Node</th><th>Typical hardware</th><th>Role</th><th>Idle draw</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Coordinator</td><td>Raspberry Pi 5, 8GB</td><td>Queue, SQLite state, watchdog, fallback gateway</td><td>3–5W</td></tr>
+    <tr><td>Mid worker</td><td>Orange Pi 5 / Rock 5B, 16GB</td><td>Small local models, scraping, parsing, embeddings</td><td>5–10W</td></tr>
+    <tr><td>Burst worker</td><td>Laptop, RTX 3060/4070</td><td>32B+ models, vision, long-context jobs</td><td>15W idle / 150W load</td></tr>
+  </tbody>
+</table>
+
+<h2>Head-to-Head: Three Routing Approaches</h2>
+
+<table>
+  <thead>
+    <tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Static hostname routing</td><td>Trivial to write, no state</td><td>Breaks the moment a node is offline; no load awareness</td></tr>
+    <tr><td>Capability-tag queue (SQLite + heartbeat)</td><td>Survives reboots, drains cleanly, easy to inspect</td><td>You write ~150 lines of dispatcher code</td></tr>
+    <tr><td>Agent-decided routing (LLM picks the node)</td><td>Handles fuzzy cases</td><td>Burns tokens per decision and hallucinates node names</td></tr>
+  </tbody>
+</table>
+
+<p>Tag-based queueing wins for anything under ~50 jobs/hour. Agent-decided routing is only worth it when job shape genuinely varies and you're already paying for a planner model.</p>
+
+<h3>Task routing rules</h3>
+<ul>
+  <li>Workers advertise <code>tags: [gpu, vision, long-context, fast-io]</code> plus a heartbeat row every 15s.</li>
+  <li>Dispatcher claims the oldest job whose required tags are a subset of a live worker's tags. Stale heartbeat over 45s = node drained.</li>
+  <li>Route by cost class, not hostname: under 2k output tokens and no GPU need goes to the Pi; local 7–14B work to the SBC; 32B+, vision, or &gt;32k context to the laptop.</li>
+  <li>One job per node at a time unless the node reports free RAM above 2× the model's footprint.</li>
+</ul>
+
+<h3>Thermal guards</h3>
+<p>Read temperature before claiming a job, not after. On Linux SBCs that's <code>/sys/class/thermal/thermal_zone0/temp</code>; on the laptop, <code>nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader</code>. Above 80°C, stop claiming, finish the current job, and set state to <code>cooling</code>. A Pi 5 with no heatsink throttles at 80°C within minutes of sustained inference — a $6 heatsink and fan is the cheapest throughput upgrade you'll buy.</p>
+
+<h3>Fallback gateways</h3>
+<p>Keep one function — <code>dispatch_remote(job)</code> — as the only path off-LAN. If no local node claims a job within 30 seconds, it goes there. Point it at a hosted API directly, or at a <a href="https://www.make.com/en/register?pc=shaynesailab" class="affiliate-link">Make.com</a> webhook if you want retries, branching, and a visual log without writing queue code. The rule: never let two systems own the same job's retry state.</p>
+
+<h3>Zero-token watchdogs</h3>
+<p>The watchdog must never call a model. A cron job on the Pi every 60 seconds that checks process liveness, queue depth, and heartbeat age costs nothing and can't hallucinate. Restart workers with <code>systemctl restart agent-worker@n</code>, alert via ntfy or Telegram, and log to the same SQLite file the queue uses. If you want a human-facing board, <a href="https://try.web.clickup.com/0vmcctxnm95e" class="affiliate-link">ClickUp</a> works fine as a read-only mirror — sync job status out, never let it drive dispatch.</p>
+
+<h2>Price Comparison</h2>
+<table>
+  <thead>
+    <tr><th>Setup</th><th>Upfront</th><th>Monthly (24/7)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Pi 5 coordinator only</td><td>$80–120</td><td>~$1.50 power</td></tr>
+    <tr><td>Pi 5 + 16GB ARM SBC</td><td>$200–280</td><td>~$3 power</td></tr>
+    <tr><td>+ GPU laptop as burst worker</td><td>$0 (already owned)</td><td>~$8–14 power if always on</td></tr>
+    <tr><td>Equivalent hosted API volume (50 jobs/hr)</td><td>$0</td><td>$60–400 depending on model</td></tr>
+  </tbody>
+</table>
+
+<h2>Who Each Is For</h2>
+<ul>
+  <li><strong>Pi-only:</strong> teams running cron jobs, scraping, and small classification. Under 10 jobs/hour, no GPU need.</li>
+  <li><strong>Pi + SBC:</strong> you want local embeddings and 7–14B inference without a laptop in the loop. Best cost-per-useful-token for most 1–50 person shops.</li>
+  <li><strong>Three-node with GPU burst:</strong> you have vision or long-context work and already own the laptop. Worth it only with thermal guards and a drain protocol.</li>
+  <li><strong>Skip local entirely:</strong> if your volume is under ~5 jobs/hour, a hosted API plus a cron runner is cheaper than the electricity and your time.</li>
+</ul>
+
+<h2>Next Steps</h2>
+<p>If you're building this
+            </div>
+        </div>
+    </section>
+
+    <!-- Inline email capture CTA -->
+    <section class="section" style="text-align:center;background:var(--bg-glass);border:1px solid var(--border);border-radius:12px;margin:2rem auto;max-width:600px;padding:2rem 1.5rem;">
+        <h3 style="margin-bottom:0.5rem;">Get Weekly Ops Tips</h3>
+        <p style="color:var(--text-muted);margin-bottom:1rem;font-size:0.9rem;">Free automation workflows, tool comparisons, and ops templates — once a week, no spam.</p>
+        <form id="blog-subscribe-form" style="display:flex;gap:0.5rem;max-width:400px;margin:0 auto;">
+            <input type="email" name="email" placeholder="you@example.com" required style="flex:1;padding:0.6rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font-size:0.9rem;">
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;flex-shrink:0;">Subscribe</button>
+        </form>
+        <p style="margin-top:0.5rem;font-size:0.78rem;color:var(--text-dim);">No spam, ever. <a href="/privacy">Privacy policy</a>.</p>
+        <div id="blog-subscribe-success" style="display:none;"><p style="color:var(--brand-green);">✓ Check your email!</p></div>
+    </section>
+
+    <script>
+    document.addEventListener('DOMContentLoaded',function(){var f=document.getElementById('blog-subscribe-form');if(!f)return;f.addEventListener('submit',async function(e){e.preventDefault();var em=this.querySelector('input[type=email]').value;var b=this.querySelector('button');b.disabled=true;b.textContent='Sending...';try{var r=await fetch('/api/starter-kit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,source:'blog-cta'})});if(r.ok){f.style.display='none';document.getElementById('blog-subscribe-success').style.display='block'}}catch(e){}b.disabled=false;b.textContent='Subscribe'})});
+    </script>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Share This Article</span>
+            <p style="color:var(--text-muted);">If you found this useful, share it with someone else.</p>
+            <p style="margin-bottom:var(--space-md);">
+                <a href="https://twitter.com/intent/tweet?text=Multi-Node Agent Swarms: Routing Tasks Across Three Machines on a Home LAN%20—%20a%20practical%20comparison%20for%20ops%20teams&url=https://shaynesailab.com/blog/multi-node-agent-swarms" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on Twitter</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shaynesailab.com/blog/multi-node-agent-swarms" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on LinkedIn</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>Put This Into Production</h2>
+            <a href="/products" class="btn btn-primary">Browse the AgentKits ($49+)</a>
+            <a href="/cheatsheet" class="btn btn-secondary">Get the Free Cheatsheet</a>
+            <a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live AI Compute Telemetry</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/services">Services</a></li>
+                <li><a href="/products">Products</a></li>
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-top:0.5rem;">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
+    </footer>
+    <script>
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
+    </script>
+    <script src="/scripts/conversion.js?v=20261130a" defer></script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+</body>
+</html>
