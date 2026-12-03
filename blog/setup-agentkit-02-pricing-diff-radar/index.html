@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Install AgentKit 02: Automated SHA-256 Competitor Pricing-Diff &amp; Alert Radar — Shayne's AI Lab</title>
+    <meta name="description" content="Step-by-step install guide for AgentKit 02 — SHA-256 hash-before-LLM change detection, local Ollama parsing with cloud fallback, and a Telegram alert formatter. Pure Python + SQLite, self-install.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
+    <meta property="og:title" content="How to Install AgentKit 02: Automated SHA-256 Competitor Pricing-Diff &amp; Alert Radar — Shayne's AI Lab">
+    <meta property="og:description" content="Step-by-step install guide for AgentKit 02 — SHA-256 hash-before-LLM change detection, local Ollama parsing with cloud fallback, and a Telegram alert formatter. Pure Python + SQLite, self-install.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/setup-agentkit-02-pricing-diff-radar">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to Install AgentKit 02: Automated SHA-256 Competitor Pricing-Diff &amp; Alert Radar — Shayne's AI Lab">
+    <meta name="twitter:description" content="Step-by-step install guide for AgentKit 02 — SHA-256 hash-before-LLM change detection, local Ollama parsing with cloud fallback, and a Telegram alert formatter. Pure Python + SQLite, self-install.">
+    <meta name="twitter:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "How to Install AgentKit 02: Automated SHA-256 Competitor Pricing-Diff & Alert Radar",
+        "description": "Step-by-step install guide for AgentKit 02 — SHA-256 hash-before-LLM change detection, local Ollama parsing with cloud fallback, and a Telegram alert formatter. Pure Python + SQLite, self-install.",
+        "url": "https://shaynesailab.com/blog/setup-agentkit-02-pricing-diff-radar/",
+        "datePublished": "2026-12-03",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body pre { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; overflow-x: auto; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: var(--space-md); }
+        .article-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+        .article-body .kit-cta { border: 1px solid var(--brand-teal); border-radius: var(--radius-sm); padding: 1.25rem 1.5rem; margin: var(--space-lg) 0; background: var(--bg-glass); }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/><path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" role="menuitem">Blog</a></li>
+                <li><a href="/cheatsheet" role="menuitem">Free Cheatsheet</a></li>
+                <li><a href="https://chipradar.io/" role="menuitem">Live Telemetry</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Starter Guide</span>
+            <h1>How to Install AgentKit 02: Automated SHA-256 Competitor Pricing-Diff &amp; Alert Radar</h1>
+            <p class="article-meta">December 03, 2026 · 8 min read</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p>Most "monitor a competitor page" setups are wasteful: they scrape on a timer, then shove the whole page into an LLM every single run whether anything changed or not. Kit 02 flips that. It snapshots each target, hashes the snapshot with SHA-256, and only sends genuine changes to a parser. The LLM reads what actually changed — nothing more.</p>
+
+                <p>When a real price change is detected, Kit 02 formats an alert you can push to Telegram. It's pure Python + SQLite, and it installs the same way as the rest of the AgentKits: hand the install doc to your agent and let it do the wiring.</p>
+
+                <h2>What Kit 02 actually does</h2>
+                <ul>
+                    <li><strong>SHA-256 diffing.</strong> Snapshots are hashed so only real changes reach the parser.</li>
+                    <li><strong>Local-first parsing.</strong> A local Ollama model parses changes by default, with a cloud parser fallback when you want it.</li>
+                    <li><strong>Telegram alert formatter.</strong> Price-change events are rendered into clean alert messages.</li>
+                </ul>
+
+                <h2>What you need first</h2>
+                <ul>
+                    <li>Linux, Python 3.11 or newer, and cron.</li>
+                    <li>A local Ollama model (optional but recommended) and/or an LLM backend such as OpenRouter for cloud fallback.</li>
+                    <li>A Telegram bot token + chat ID if you want alerts delivered to Telegram.</li>
+                </ul>
+
+                <h2>Step 1 — Get the kit and unzip it</h2>
+                <p>Download Kit 02 from the <a href="/products">products page</a> and unzip it on the machine that will run the checks. Full source, yours to keep.</p>
+
+                <h2>Step 2 — Point your agent at the install doc</h2>
+                <p>The kit ships with <code>INSTALL_WITH_YOUR_AGENT.md</code> plus auto-detect files (<code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>AGENTS.md</code>). Paste the doc into Claude Code, Cursor, Codex, ChatGPT, n8n, or OpenClaw and your agent installs the radar for you — same instructions whether a human or an agent runs them.</p>
+
+                <h2>Step 3 — Add your targets</h2>
+                <p>List the competitor URLs you want to watch. The radar snapshots each one on schedule, hashes the result, and compares against the last known hash. First run establishes the baseline; change detection starts on the second run.</p>
+
+                <h2>Step 4 — Choose your parser</h2>
+                <p>By default the radar parses changes with a local Ollama model — fast, private, and free after setup. If local inference isn't available, configure the cloud parser fallback so alerts still fire. Keep any API keys in your environment, not in the repo.</p>
+                <pre><code># optional: local parse first, cloud fallback on failure
+OLLAMA_URL=http://127.0.0.1:11434
+PARSER_FALLBACK=cloud</code></pre>
+
+                <h2>Step 5 — Wire up Telegram alerts</h2>
+                <p>Give the alert formatter your bot token and chat ID via environment variables. When a hash changes and the parser confirms a real price delta, the formatter builds the message and sends it. No change, no message — that's the whole point.</p>
+
+                <h2>Step 6 — Schedule and verify</h2>
+                <p>Add a cron entry for the snapshot job. Run it twice by hand first: the first run creates baselines, the second should produce zero alerts (nothing changed yet). Then edit a target's price and confirm you get exactly one alert.</p>
+                <pre><code># check competitor pages every 30 minutes
+*/30 * * * * cd /path/to/kit-02 &amp;&amp; /usr/bin/python3 radar.py &gt;&gt; vault/radar.log 2&gt;&amp;1</code></pre>
+
+                <h2>Two pitfalls to avoid</h2>
+                <p>First, don't alert on every hash change. Pages carry timestamps, ad slots, and rotating widgets that flip constantly — your parser should confirm an actual price delta before firing. Second, keep snapshots in SQLite rather than flat files so you can diff history later. A month of changes you can query beats a folder of mystery <code>.html</code> files.</p>
+
+                <div class="kit-cta">
+                    <p style="margin:0;"><strong>Kit 02 — Automated SHA-256 Competitor Pricing-Diff &amp; Alert Radar — $69.</strong> Full source, instant download, self-install with any agent stack. Covered by the <a href="/products">14-Day Self-Test Guarantee (full refund)</a>.</p>
+                </div>
+
+                <p>Pair it with Kit 01's anti-timeout dispatcher and you have both halves of a monitoring loop: reliable job execution plus change-only parsing. Kit 03 bundles the two and adds the swarm orchestration layer on top.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>More Guides &amp; Kits</h2>
+            <a href="/blog" class="btn btn-secondary">Back to Blog</a>
+            <a href="/products" class="btn btn-primary">See the AgentKits</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/resources">Tools</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/starter-kit">Free Starter Kit</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <li><a href="/press">Press</a></li>
+                <li><a href="/terms">Terms</a></li>
+                <li><a href="/privacy">Privacy</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+    <p style="font-size:0.78rem;color:var(--text-dim);margin-top:var(--space-xs);">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
+</footer>
+    <script>
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
+    </script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+</body>
+</html>

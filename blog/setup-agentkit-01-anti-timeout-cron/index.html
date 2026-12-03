@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Install AgentKit 01: Anti-Timeout Map-Reduce Cron &amp; SQLite Vault — Shayne's AI Lab</title>
+    <meta name="description" content="Step-by-step install guide for AgentKit 01 — the anti-timeout map-reduce cron dispatcher and FTS5 SQLite vault. Pure Python + SQLite, self-install with any AI agent stack.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
+    <meta property="og:title" content="How to Install AgentKit 01: Anti-Timeout Map-Reduce Cron &amp; SQLite Vault — Shayne's AI Lab">
+    <meta property="og:description" content="Step-by-step install guide for AgentKit 01 — the anti-timeout map-reduce cron dispatcher and FTS5 SQLite vault. Pure Python + SQLite, self-install with any AI agent stack.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/setup-agentkit-01-anti-timeout-cron">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to Install AgentKit 01: Anti-Timeout Map-Reduce Cron &amp; SQLite Vault — Shayne's AI Lab">
+    <meta name="twitter:description" content="Step-by-step install guide for AgentKit 01 — the anti-timeout map-reduce cron dispatcher and FTS5 SQLite vault. Pure Python + SQLite, self-install with any AI agent stack.">
+    <meta name="twitter:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "How to Install AgentKit 01: Anti-Timeout Map-Reduce Cron & SQLite Vault",
+        "description": "Step-by-step install guide for AgentKit 01 — the anti-timeout map-reduce cron dispatcher and FTS5 SQLite vault. Pure Python + SQLite, self-install with any AI agent stack.",
+        "url": "https://shaynesailab.com/blog/setup-agentkit-01-anti-timeout-cron/",
+        "datePublished": "2026-12-03",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body pre { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; overflow-x: auto; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: var(--space-md); }
+        .article-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+        .article-body .kit-cta { border: 1px solid var(--brand-teal); border-radius: var(--radius-sm); padding: 1.25rem 1.5rem; margin: var(--space-lg) 0; background: var(--bg-glass); }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/><path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" role="menuitem">Blog</a></li>
+                <li><a href="/cheatsheet" role="menuitem">Free Cheatsheet</a></li>
+                <li><a href="https://chipradar.io/" role="menuitem">Live Telemetry</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Starter Guide</span>
+            <h1>How to Install AgentKit 01: Anti-Timeout Map-Reduce Cron &amp; SQLite Vault</h1>
+            <p class="article-meta">December 03, 2026 · 8 min read</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p>If your batch jobs keep dying halfway through, Kit 01 is the fix. It's an atomic single-item cron dispatcher: instead of asking one long-running process to chew through an entire feed, it hands exactly one work item to your agent per cron tick. When the tick ends, the item is done, checkpointed, and searchable. No more timeout corpses, no more guessing how far a run got.</p>
+
+                <p>This guide walks through installing Kit 01 end to end. It's pure Python + SQLite, so it runs anywhere you already have a scheduler — and it works with any AI agent stack, including Claude Code, Cursor, Codex, ChatGPT, n8n, cron, and OpenClaw.</p>
+
+                <h2>What Kit 01 actually does</h2>
+                <ul>
+                    <li><strong>Atomic dispatch.</strong> Exactly one work item per cron tick, so long batches never die mid-run.</li>
+                    <li><strong>HTML-strip pre-filter.</strong> Raw feeds get cleaned before the LLM ever sees them — roughly a 90% token diet on noisy sources.</li>
+                    <li><strong>FTS5 metadata index.</strong> Every processed item is written to a searchable SQLite audit vault you can query later.</li>
+                </ul>
+
+                <h2>What you need first</h2>
+                <ul>
+                    <li>Linux, Python 3.11 or newer, and cron.</li>
+                    <li>Any LLM backend — OpenRouter or a local model both work.</li>
+                    <li>A writable directory for the SQLite vault.</li>
+                </ul>
+
+                <h2>Step 1 — Get the kit</h2>
+                <p>Grab Kit 01 from the <a href="/products">products page</a> and unzip it into a working directory on the machine that will run the cron job. The download is full source: read it, change it, keep it forever.</p>
+
+                <h2>Step 2 — Hand the install doc to your agent</h2>
+                <p>Every kit ships with <code>INSTALL_WITH_YOUR_AGENT.md</code>, plus auto-detect files (<code>CLAUDE.md</code>, <code>.cursorrules</code>, and <code>AGENTS.md</code>). Open your agent — Claude Code, Cursor, Codex, ChatGPT, n8n, or OpenClaw — point it at the folder, and paste the install doc. Your agent reads the same file a human installer would and sets the project up for you.</p>
+                <p>The auto-detect files mean each agent gets instructions in the format it already expects, so you don't have to translate anything by hand.</p>
+
+                <h2>Step 3 — Set your dispatcher config</h2>
+                <p>The dispatcher reads a small config (typically environment variables). At minimum you'll point it at your SQLite vault path, your feed source, and your LLM backend. Keep secrets out of the repo — put them in your environment or a local <code>.env</code> the dispatcher reads at runtime.</p>
+
+                <h2>Step 4 — Create the cron entry</h2>
+                <p>Because Kit 01 processes one item per tick, your cron line just needs to run the dispatcher on a schedule. A once-a-minute tick is a reasonable starting point; tune it once you see how long a single item takes on your hardware.</p>
+                <pre><code># every minute — one atomic work item per tick
+* * * * * cd /path/to/kit-01 &amp;&amp; /usr/bin/python3 dispatcher.py &gt;&gt; vault/run.log 2&gt;&amp;1</code></pre>
+                <p>Redirect stdout/stderr to a log file so you have a plain-text trail alongside the SQLite audit vault.</p>
+
+                <h2>Step 5 — Verify the first runs</h2>
+                <p>Let cron fire a couple of times, then confirm work is landing. Query the vault directly (FTS5 makes this fast) and check the log for clean exits. If you see items advance one at a time and the vault grow, the dispatcher is healthy.</p>
+
+                <h2>Step 6 — Turn on the token diet</h2>
+                <p>The HTML-strip pre-filter is the quiet win: it removes markup and boilerplate before the LLM is called, which cuts token spend sharply on feed-style sources. Leave it on unless you specifically need raw HTML in your prompts.</p>
+
+                <div class="kit-cta">
+                    <p style="margin:0;"><strong>Kit 01 — Anti-Timeout Map-Reduce Cron &amp; SQLite Vault — $49.</strong> Full source, instant download, self-install with any agent stack. Covered by the <a href="/products">14-Day Self-Test Guarantee (full refund)</a>.</p>
+                </div>
+
+                <p>Once Kit 01 is running, unattended jobs stop being a gamble — and adding the pricing-diff radar (Kit 02) or the full orchestration layer (Kit 03) becomes a straightforward next step.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>More Guides &amp; Kits</h2>
+            <a href="/blog" class="btn btn-secondary">Back to Blog</a>
+            <a href="/products" class="btn btn-primary">See the AgentKits</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/resources">Tools</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/starter-kit">Free Starter Kit</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <li><a href="/press">Press</a></li>
+                <li><a href="/terms">Terms</a></li>
+                <li><a href="/privacy">Privacy</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+    <p style="font-size:0.78rem;color:var(--text-dim);margin-top:var(--space-xs);">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
+</footer>
+    <script>
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
+    </script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+</body>
+</html>

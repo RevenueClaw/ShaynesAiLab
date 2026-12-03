@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Install AgentKit 03: Complete Multi-Node Orchestrator &amp; QA Bundle — Shayne's AI Lab</title>
+    <meta name="description" content="Step-by-step install guide for AgentKit 03 — the complete multi-node orchestrator and QA bundle. Includes Kits 01 + 02, multi-node routing rules, pre-deploy git rollback, and a link-assertion QA wrapper. Pure Python + SQLite, self-install.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
+    <meta property="og:title" content="How to Install AgentKit 03: Complete Multi-Node Orchestrator &amp; QA Bundle — Shayne's AI Lab">
+    <meta property="og:description" content="Step-by-step install guide for AgentKit 03 — the complete multi-node orchestrator and QA bundle. Includes Kits 01 + 02, multi-node routing rules, pre-deploy git rollback, and a link-assertion QA wrapper.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/setup-agentkit-03-orchestrator-qa">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to Install AgentKit 03: Complete Multi-Node Orchestrator &amp; QA Bundle — Shayne's AI Lab">
+    <meta name="twitter:description" content="Step-by-step install guide for AgentKit 03 — the complete multi-node orchestrator and QA bundle. Includes Kits 01 + 02, multi-node routing rules, pre-deploy git rollback, and a link-assertion QA wrapper.">
+    <meta name="twitter:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "How to Install AgentKit 03: Complete Multi-Node Orchestrator & QA Bundle",
+        "description": "Step-by-step install guide for AgentKit 03 — the complete multi-node orchestrator and QA bundle. Includes Kits 01 + 02, multi-node routing rules, pre-deploy git rollback, and a link-assertion QA wrapper.",
+        "url": "https://shaynesailab.com/blog/setup-agentkit-03-orchestrator-qa/",
+        "datePublished": "2026-12-03",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body pre { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; overflow-x: auto; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: var(--space-md); }
+        .article-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+        .article-body .kit-cta { border: 1px solid var(--brand-teal); border-radius: var(--radius-sm); padding: 1.25rem 1.5rem; margin: var(--space-lg) 0; background: var(--bg-glass); }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/><path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" role="menuitem">Blog</a></li>
+                <li><a href="/cheatsheet" role="menuitem">Free Cheatsheet</a></li>
+                <li><a href="https://chipradar.io/" role="menuitem">Live Telemetry</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Starter Guide</span>
+            <h1>How to Install AgentKit 03: Complete Multi-Node Orchestrator &amp; QA Bundle</h1>
+            <p class="article-meta">December 03, 2026 · 9 min read</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p>Once you're running unattended agent jobs, the next problem is coordination: which machine runs which piece, and how do you keep a bad deploy from taking the whole swarm down? Kit 03 is the bundle that answers both. It includes everything in Kits 01 and 02, then adds the orchestration and QA layer on top — multi-node routing rules, pre-deploy git rollback, and a link-assertion QA wrapper.</p>
+
+                <p>If you already own Kit 01 and Kit 02 separately, you've got most of the value in hand. Kit 03 is for builders who want the coordination layer in one download instead of wiring it themselves.</p>
+
+                <h2>What Kit 03 actually does</h2>
+                <ul>
+                    <li><strong>Everything in Kit 01 and Kit 02.</strong> Anti-timeout cron dispatch and the SHA-256 pricing-diff radar, included.</li>
+                    <li><strong>Multi-node routing rules.</strong> Send each job to the machine that runs it best instead of pinning everything to one box.</li>
+                    <li><strong>Pre-deploy git rollback.</strong> Snapshot the repo before a deploy so a bad change is a one-command revert.</li>
+                    <li><strong>Link-assertion QA wrapper.</strong> Check that expected links resolve before you call a deploy good.</li>
+                </ul>
+
+                <h2>What you need first</h2>
+                <ul>
+                    <li>Linux, Python 3.11 or newer, and cron.</li>
+                    <li>Two or more machines (or containers) if you want to exercise the multi-node routing — a single node works for everything else.</li>
+                    <li>Git on each node that participates in deploys.</li>
+                    <li>Any LLM backend — OpenRouter or local.</li>
+                </ul>
+
+                <h2>Step 1 — Get the bundle and unzip it</h2>
+                <p>Download Kit 03 from the <a href="/products">products page</a> and unzip it on your orchestrator node. Because it supersedes Kits 01 and 02, you don't need to install those separately — they're inside the bundle.</p>
+
+                <h2>Step 2 — Hand the install doc to your agent</h2>
+                <p>Like every kit, Kit 03 ships with <code>INSTALL_WITH_YOUR_AGENT.md</code> and auto-detect files (<code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>AGENTS.md</code>). Point Claude Code, Cursor, Codex, ChatGPT, n8n, or OpenClaw at the folder and paste the doc. Your agent runs the same steps a human installer would, node by node.</p>
+
+                <h2>Step 3 — Lay out your nodes</h2>
+                <p>List the machines in your swarm and what each is good at — for example, one node for heavy CPU work, one for light always-on jobs. The orchestrator uses this to decide where work lands.</p>
+
+                <h2>Step 4 — Write your routing rules</h2>
+                <p>Routing rules are declarative: match a job to a node by capability or load rather than hard-coding a target. Start simple — one rule per job type — and expand once the basics are stable.</p>
+                <pre><code># example routing shape (adapt to your node names)
+jobs:
+  heavy-cpu:   [node-a]
+  light-always: [node-b, node-c]
+  deploy:      [orchestrator]</code></pre>
+
+                <h2>Step 5 — Enable pre-deploy git rollback</h2>
+                <p>Before any deploy, the wrapper tags or snapshots the current commit so you have a known-good point to return to. If a deploy misbehaves, rolling back is a single revert rather than a manual scramble.</p>
+
+                <h2>Step 6 — Turn on the link-assertion QA wrapper</h2>
+                <p>The QA wrapper checks that the links and endpoints your deploy is supposed to expose actually resolve. Wire it into your deploy step so a green build means a reachable site — not just a successful upload.</p>
+
+                <h2>Step 7 — Verify end to end</h2>
+                <p>Kick off a small job, watch it route to the intended node, then run a dry deploy and confirm both the rollback snapshot and the link assertions fire. When a deliberately broken link fails the QA step, you know the wrapper is working.</p>
+
+                <div class="kit-cta">
+                    <p style="margin:0;"><strong>Kit 03 — Complete Multi-Node Orchestrator &amp; QA Bundle — $149.</strong> Includes Kit 01 + Kit 02 ($118 value) plus the orchestration and QA layer. Full source, instant download, self-install with any agent stack — and it's covered by the <a href="/products">14-Day Self-Test Guarantee (full refund)</a>.</p>
+                </div>
+
+                <p>That's the full stack: reliable dispatch from Kit 01, change-only parsing from Kit 02, and the coordination and safety rails from Kit 03. Install all three and your agents stop being a collection of scripts and start behaving like a swarm.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>More Guides &amp; Kits</h2>
+            <a href="/blog" class="btn btn-secondary">Back to Blog</a>
+            <a href="/products" class="btn btn-primary">See the AgentKits</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/resources">Tools</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/starter-kit">Free Starter Kit</a></li>
+                <li><a href="/contact">Contact</a></li>
+                <li><a href="/press">Press</a></li>
+                <li><a href="/terms">Terms</a></li>
+                <li><a href="/privacy">Privacy</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+    <p style="font-size:0.78rem;color:var(--text-dim);margin-top:var(--space-xs);">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
+</footer>
+    <script>
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
+    </script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+</body>
+</html>
