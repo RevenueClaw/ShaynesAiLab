@@ -1,0 +1,7 @@
+📝 NEW: Strip the HTML Before Your LLM Sees It: A 90% Token Diet
+
+A practical, no-hype comparison for ops teams.
+
+Read the full comparison → https://shaynesailab.com/blog/strip-html-before-llm-token-diet
+
+#AITools #OpsTools #Automation

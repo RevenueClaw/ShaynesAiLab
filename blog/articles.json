@@ -1,5 +1,12 @@
 [
   {
+    "title": "Strip the HTML Before Your LLM Sees It: A 90% Token Diet",
+    "slug": "strip-html-before-llm-token-diet",
+    "date": "2026-12-03",
+    "description": "Pre-filtering feeds, emails, and pages to clean text before model calls - regex + unescape pipelines, size ceilings, and measured cost drops",
+    "url": "/blog/strip-html-before-llm-token-diet"
+  },
+  {
     "title": "Multi-Node Agent Swarms: Routing Tasks Across Three Machines on a Home LAN",
     "slug": "multi-node-agent-swarms",
     "date": "2026-12-02",
