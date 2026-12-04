@@ -11,7 +11,7 @@
 # Cost: ~$0.06/article (DeepSeek V4 Flash, 1500-2000 tokens/response)
 #
 # Schedule: nightly at 1:00 AM EDT
-# API: OpenRouter → deepseek/deepseek-v4.1-flash
+# API: OpenRouter → moonshotai/kimi-k3
 
 set -euo pipefail
 umask 002
@@ -102,7 +102,7 @@ generate_article() {
     
     echo "[$(date)] Generating: $topic ($slug)" | tee -a "$LOG_FILE"
     echo "Focus: $focus" | tee -a "$LOG_FILE"
-    echo "Model: deepseek/deepseek-v4.1-flash via OpenRouter" | tee -a "$LOG_FILE"
+    echo "Model: moonshotai/kimi-k3 via OpenRouter" | tee -a "$LOG_FILE"
     
     export OPENROUTER_API_KEY GEN_TOPIC="$topic" GEN_FOCUS="$focus"
     
@@ -139,7 +139,7 @@ Requirements:
 - End with a "Next Steps" section (h2) whose inline CTAs point ONLY to: our AgentKits (/products#kit-1 - Anti-Timeout Cron & SQLite Vault, $49; /products#kit-2 - SHA-256 Pricing-Diff Radar, $69; /products#kit-3 - Multi-Node Orchestrator & QA Bundle, $149; pick the 1-2 most relevant), the free guide (/cheatsheet - The OpenClaw Anti-Timeout & Multi-Node Routing Cheatsheet), and live compute/API telemetry (https://chipradar.io)."""
 
 payload = {
-    'model': 'deepseek/deepseek-v4.1-flash',
+    'model': 'moonshotai/kimi-k3',
     'messages': [
         {'role': 'system', 'content': system_prompt},
         {'role': 'user', 'content': user_prompt}

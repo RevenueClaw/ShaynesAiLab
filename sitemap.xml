@@ -41,6 +41,11 @@
     <changefreq>yearly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/best-open-source-ai-stack-ops</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/strip-html-before-llm-token-diet</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
@@ -81,6 +86,26 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/systemeio-pricing-guide</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/notion-sop-onboarding-ops</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/systemeio-vs-clickfunnels</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/productivity-monitors-ops</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/ai-customer-service-automation</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
@@ -102,6 +127,11 @@
   </url>
   <url>
     <loc>https://shaynesailab.com/blog/small-team-crm-showdown</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/remote-ops-essentials</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -156,6 +186,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/systemeio-pricing</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/notion-vs-clickup</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
@@ -166,7 +201,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/systemeio-funnel-setup</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/lead-capture-jotform-make</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://shaynesailab.com/blog/ergonomic-ops-desk-setup</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -185,7 +230,4 @@
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
-  <url><loc>https://shaynesailab.com/blog/setup-agentkit-01-anti-timeout-cron</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://shaynesailab.com/blog/setup-agentkit-02-pricing-diff-radar</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://shaynesailab.com/blog/setup-agentkit-03-orchestrator-qa</loc><lastmod>2026-12-03</lastmod></url>
 </urlset>

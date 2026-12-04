@@ -1,5 +1,12 @@
 [
   {
+    "title": "Best Open-Source AI Stack for Small Ops Teams (2026)",
+    "slug": "best-open-source-ai-stack-ops",
+    "date": "2026-12-04",
+    "description": "Ollama, llama.cpp, vLLM, SQLite, cron - honest comparison of the open-source pieces that run production agent workflows without SaaS pricing",
+    "url": "/blog/best-open-source-ai-stack-ops"
+  },
+  {
     "title": "Strip the HTML Before Your LLM Sees It: A 90% Token Diet",
     "slug": "strip-html-before-llm-token-diet",
     "date": "2026-12-03",
