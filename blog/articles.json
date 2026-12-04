@@ -1,5 +1,12 @@
 [
   {
+    "title": "Deterministic QA Gates: Python Checks Before the LLM Acts",
+    "slug": "deterministic-qa-gates-agents",
+    "date": "2026-12-04",
+    "description": "Validation-first agent pipelines - schema checks, link assertion, hash verification - so models only touch judgment calls",
+    "url": "/blog/deterministic-qa-gates-agents"
+  },
+  {
     "title": "Best Open-Source AI Stack for Small Ops Teams (2026)",
     "slug": "best-open-source-ai-stack-ops",
     "date": "2026-12-04",
