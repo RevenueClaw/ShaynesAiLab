@@ -75,22 +75,48 @@
     <section class="section section-alt">
         <div class="container">
             <div class="article-body">
-                <p><em>Affiliate disclosure: Some links in this post are affiliate links. If you sign up or buy through them, Shayne's AI Lab earns a commission at no extra cost to you. We only link tools we've actually run.</em></p>
+                <p><em>Disclosure: This post contains affiliate links. If you sign up or buy through them, we may earn a commission at no extra cost to you. We only link tools we've actually run in production.</em></p>
 
 <h2>Quick Verdict</h2>
-<p>For a 1–50 person ops team in 2026: Ollama for single-node inference, llama.cpp when you need low-level control, vLLM when you need real concurrent throughput, SQLite for state and queues, cron for scheduling. Total license cost is $0 — your real spend is one GPU box and a weekend of setup.</p>
+<p>For a 1–50 person ops team in 2026: run Ollama for dev and single-node serving, drop to llama.cpp when you need control, move to vLLM only when you have a dedicated GPU and real concurrency. Use SQLite for agent state and cron for scheduling — but wrap cron jobs with timeout, lock, and logging logic, because it has none.</p>
 
 <h2>Overview</h2>
-<p>The case for self-hosting your agent stack isn't ideology, it's math and control: no per-seat pricing, no data leaving your network, no rate limits you don't set. The five pieces below are what we run in our own production OpenClaw swarm, and they work with any agent frontend — Claude Code, Cursor, Codex, ChatGPT, n8n, or plain cron — because everything speaks plain HTTP or plain files.</p>
+<p>A production agent stack has three jobs: run a model, store state, and trigger work on a schedule. The open-source pieces that cover those jobs — Ollama, llama.cpp, vLLM, SQLite, and cron — are all free, all run on hardware you own, and all work with any agent frontend: Claude Code, Cursor, Codex, ChatGPT via API, n8n, plain Python scripts, or an OpenClaw swarm. The trade-off versus SaaS is straightforward: you stop paying per seat and per token, and you start paying in setup time and hardware.</p>
 
 <h2>Head-to-Head</h2>
+<table>
+<tr><th>Tool</th><th>Role</th><th>Strengths</th><th>Weaknesses</th></tr>
+<tr><td>Ollama</td><td>Local model serving</td><td>One-command install, model registry, OpenAI-compatible endpoint</td><td>Limited concurrency; abstraction over llama.cpp costs some throughput</td></tr>
+<tr><td>llama.cpp</td><td>Inference engine</td><td>Runs on CPU, Metal, or CUDA; GGUF quantization; minimal dependencies</td><td>You operate everything yourself; server mode is functional but basic</td></tr>
+<tr><td>vLLM</td><td>GPU serving at scale</td><td>PagedAttention, continuous batching, strong concurrent throughput</td><td>Needs real GPUs; heavier to deploy; wasted on low-volume batch jobs</td></tr>
+<tr><td>SQLite</td><td>State and queue storage</td><td>Zero config, single file, WAL mode, trivial backups</td><td>One writer at a time; not a multi-node store</td></tr>
+<tr><td>cron</td><td>Scheduling</td><td>Present everywhere, zero dependencies, dead simple syntax</td><td>No retries, no timeouts, no visibility — failures are silent</td></tr>
+</table>
+<p>The real decision is the serving layer. Ollama is llama.cpp with packaging and a model library — pick it for dev boxes and single-node work. Drop to raw llama.cpp when you need CPU inference, custom builds, or minimal dependencies on edge hardware. vLLM is a different category: it earns its complexity only when you're serving dozens of concurrent requests off a dedicated GPU. For nightly batch jobs on a cron schedule, it's overhead you don't need.</p>
 
-<h3>Ollama vs. llama.cpp</h3>
-<p>Ollama is a wrapper around llama.cpp with a model registry and an OpenAI-compatible endpoint. Strengths: one-command install, easy model pulls, sane defaults, fine for a single node serving a handful of agents. Weaknesses: limited concurrency tuning, requests queue under load, and the abstraction hides flags you'll eventually want.</p>
-<p>llama.cpp directly gives you full control: GGUF quantization levels, context size, thread counts, GPU offload layers. It runs on CPU, Metal, and CUDA. Weakness: you manage everything yourself, and its built-in server is minimal. Practical path: start on Ollama, drop to llama.cpp when you need a specific quant or flag.</p>
+<h2>Price Comparison</h2>
+<table>
+<tr><th>Tool</th><th>License</th><th>Real cost driver</th></tr>
+<tr><td>Ollama</td><td>MIT</td><td>Hardware only</td></tr>
+<tr><td>llama.cpp</td><td>MIT</td><td>Hardware only</td></tr>
+<tr><td>vLLM</td><td>Apache 2.0</td><td>GPU: a used RTX 3090 (~$700) or a GPU VPS at $0.50–$1.50/hr</td></tr>
+<tr><td>SQLite</td><td>Public domain</td><td>Disk space</td></tr>
+<tr><td>cron</td><td>Open (varies by distro)</td><td>Nothing — it's already installed</td></tr>
+</table>
+<p>A capable single-node box — a Mac Mini or a used-GPU Linux machine — runs $600–$1,200 once, plus electricity. Compare that to per-token API billing on scheduled agent workloads: fine at low volume, painful once cron is firing agents hourly. The break-even for most small teams lands within a few months.</p>
 
-<h3>vLLM</h3>
-<p>A different category. Continuous batching, PagedAttention, and tensor parallelism give you 
+<h2>Who Each Is For</h2>
+<ul>
+<li><strong>Ollama:</strong> solo ops builders and small teams who want a local model endpoint in five minutes.</li>
+<li><strong>llama.cpp:</strong> anyone running inference on CPUs, edge devices, or constrained environments.</li>
+<li><strong>vLLM:</strong> teams with a dedicated GPU box serving many concurrent agent requests.</li>
+<li><strong>SQLite:</strong> nearly everyone at this scale — agent memory, job queues, pricing snapshots, run logs.</li>
+<li><strong>cron:</strong> anyone with predictable, scheduled work — provided you add timeouts, flock, and logging yourself.</li>
+</ul>
+<p>SaaS still earns its seat in places. If non-technical teammates need to wire SaaS apps together, <a href="https://www.make.com/en/register?pc=shaynesailab" class="affiliate-link">Make.com</a> is a reasonable complement to n8n. For task visibility across the team, <a href="https://try.web.clickup.com/0vmcctxnm95e" class="affiliate-link">ClickUp</a> works fine. And for transcribing ops calls into your SQLite archive, <a href="https://fireflies.ai/?fpr=shayne10" class="affiliate-link">Fireflies.ai</a> saves real time. The point isn't to avoid SaaS — it's to stop renting the parts you can own.</p>
+
+<h2>Next Steps</h2>
+<p>If you're building this stack, two things will bite you first: cron jobs that hang silently, and agent state scattered across nodes. Our <a href="/products#kit-1">Anti-Timeout Cron &amp; SQLite Vault AgentKit</a> ($49) is pure Python + SQLite — timeout wrappers, flock, run logging, and a single-file state vault that works with any agent stack. Running more than one node? The <a href="/products#kit-3">Multi-Node Orchestrator &amp; QA Bundle</a> ($149) covers routing and verification. Start with the free <a href="/cheatsheet">OpenClaw Anti-Timeout &amp; Multi-Node Routing Cheatsheet</a>, and check live GPU and API pricing at <a href="https://chipradar.io">chipradar.io</a> before you buy hardware.</p>
             </div>
         </div>
     </section>

@@ -178,6 +178,8 @@ def call(maxtok):
     choices = data.get('choices') or []
     if not choices:
         return None
+    if choices[0].get('finish_reason') != 'stop':
+        return None  # truncated (reasoning ate max_tokens) — retry with bigger budget
     content = (choices[0].get('message') or {}).get('content')
     # kimi-k3 is a reasoning model: if max_tokens is exhausted by reasoning,
     # content comes back None/empty (2026-12-04 incident: literal "None" shipped).
@@ -186,7 +188,7 @@ def call(maxtok):
     return content
 
 body = None
-for maxtok in (3000, 8000):
+for maxtok in (8000, 12000):
     try:
         body = call(maxtok)
     except Exception:
