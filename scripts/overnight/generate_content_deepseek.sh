@@ -158,21 +158,54 @@ req = urllib.request.Request(
         'X-Title': 'ShayneAiLab Content Generator'
     }
 )
-try:
-    resp = urllib.request.urlopen(req, timeout=180)
+def call(maxtok):
+    p = dict(payload)
+    p['max_tokens'] = maxtok
+    r = urllib.request.Request(
+        API_URL,
+        data=json.dumps(p).encode(),
+        headers={
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {API_KEY}',
+            'HTTP-Referer': 'https://shaynesailab.com',
+            'X-Title': 'ShayneAiLab Content Generator'
+        }
+    )
+    resp = urllib.request.urlopen(r, timeout=180)
     data = json.loads(resp.read())
-    print(data['choices'][0]['message']['content'])
-except Exception as e:
+    if data.get('error'):
+        return None
+    choices = data.get('choices') or []
+    if not choices:
+        return None
+    content = (choices[0].get('message') or {}).get('content')
+    # kimi-k3 is a reasoning model: if max_tokens is exhausted by reasoning,
+    # content comes back None/empty (2026-12-04 incident: literal "None" shipped).
+    if not isinstance(content, str) or len(content.strip()) < 200 or content.strip() == 'None':
+        return None
+    return content
+
+body = None
+for maxtok in (3000, 8000):
+    try:
+        body = call(maxtok)
+    except Exception:
+        body = None
+    if body:
+        break
+if not body:
     sys.exit(1)
+print(body)
 PYEOF
 ) || BODY=""
     
-    if [ -z "$BODY" ]; then
-        echo "[$(date)] ERROR: Failed to generate content for $slug" | tee -a "$LOG_FILE"
+    WORDS=$(echo "$BODY" | wc -w)
+    if [ -z "$BODY" ] || [ "$BODY" = "None" ] || [ "$WORDS" -lt 200 ]; then
+        echo "[$(date)] ERROR: Failed to generate usable content for $slug (words=$WORDS)" | tee -a "$LOG_FILE"
         return 1
     fi
     
-    echo "[$(date)] Content generated successfully ($(echo "$BODY" | wc -w) words)" | tee -a "$LOG_FILE"
+    echo "[$(date)] Content generated successfully ($WORDS words)" | tee -a "$LOG_FILE"
     
     mkdir -p "$output_dir"
     
