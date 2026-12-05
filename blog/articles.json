@@ -1,5 +1,12 @@
 [
   {
+    "title": "Self-Hosting an AI Agent Workflow Without a Server",
+    "slug": "self-host-agent-no-server",
+    "date": "2026-12-05",
+    "description": "Running durable agent jobs on a laptop or SBC with SQLite + cron - no cloud, no Docker required, full data ownership",
+    "url": "/blog/self-host-agent-no-server"
+  },
+  {
     "title": "Deterministic QA Gates: Python Checks Before the LLM Acts",
     "slug": "deterministic-qa-gates-agents",
     "date": "2026-12-04",
