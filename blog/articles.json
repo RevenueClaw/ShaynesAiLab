@@ -1,5 +1,12 @@
 [
   {
+    "title": "Claude Code Agent Kits: What to Build First in Your First Weekend",
+    "slug": "claude-code-agent-kits-first-build",
+    "date": "2026-12-06",
+    "description": "A concrete starter path for building agent workflows with Claude Code - repo layout, SQLite queue, first automation, guardrails",
+    "url": "/blog/claude-code-agent-kits-first-build"
+  },
+  {
     "title": "Self-Hosting an AI Agent Workflow Without a Server",
     "slug": "self-host-agent-no-server",
     "date": "2026-12-05",

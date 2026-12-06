@@ -1,0 +1,7 @@
+📝 NEW: Claude Code Agent Kits: What to Build First in Your First Weekend
+
+A practical, no-hype comparison for ops teams.
+
+Read the full comparison → https://shaynesailab.com/blog/claude-code-agent-kits-first-build
+
+#AITools #OpsTools #Automation

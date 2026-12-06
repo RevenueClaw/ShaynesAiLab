@@ -41,6 +41,11 @@
     <changefreq>yearly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/claude-code-agent-kits-first-build</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/self-host-agent-no-server</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
