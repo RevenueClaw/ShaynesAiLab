@@ -14,3 +14,6 @@ references/
 PIVOT_CONCEPT.md
 KILL_SWITCH.md
 GOOGLE-SHEETS-SETUP.md
+
+# AgentKit zips are served only via the tokenized /api/download proxy (never static)
+downloads/*.zip

@@ -104,7 +104,7 @@
                         <li>Searchable SQLite audit vault (FTS5) of every run</li>
                     </ul>
                     <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:1.25rem;">Self-install — ships with INSTALL_WITH_YOUR_AGENT.md plus CLAUDE.md / .cursorrules / AGENTS.md auto-detect files: any agent on any stack installs it; pure Python + SQLite.</p>
-                    <a href="https://buy.stripe.com/8x27sL6GV6tF9zWh05bwk04" class="btn btn-primary">Buy — $49 →</a>
+                    <a href="https://buy.stripe.com/3cI8wQf6z76UcCD8yV1RC09" class="btn btn-primary">Buy — $49 →</a>
                 </div>
 
                 <div class="product-card" id="kit-2">
@@ -118,7 +118,7 @@
                         <li>Telegram alert formatter for price-change events</li>
                     </ul>
                     <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:1.25rem;">Self-install — ships with INSTALL_WITH_YOUR_AGENT.md plus CLAUDE.md / .cursorrules / AGENTS.md auto-detect files: any agent on any stack installs it; pure Python + SQLite.</p>
-                    <a href="https://buy.stripe.com/aFa6oHe9n05h8vS6lrbwk05" class="btn btn-primary">Buy — $69 →</a>
+                    <a href="https://buy.stripe.com/6oU00k7E78aY5ab8yV1RC0a" class="btn btn-primary">Buy — $69 →</a>
                 </div>
 
                 <div class="product-card" id="kit-3" style="border-color:var(--brand-teal);">
@@ -133,7 +133,7 @@
                         <li>Pre-deploy git rollback + link-assertion wrapper</li>
                     </ul>
                     <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:1.25rem;">Self-install — ships with INSTALL_WITH_YOUR_AGENT.md plus CLAUDE.md / .cursorrules / AGENTS.md auto-detect files: any agent on any stack installs it; pure Python + SQLite.</p>
-                    <a href="https://buy.stripe.com/aFadR99T719l4fC25bbwk06" class="btn btn-primary">Buy — $149 →</a>
+                    <a href="https://buy.stripe.com/28E14of6zezmgSTdTf1RC0b" class="btn btn-primary">Buy — $149 →</a>
                 </div>
             </div>
 
@@ -194,6 +194,60 @@
         </div>
     </section>
 
+
+    <section class="section" id="briefing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Newsletter</span>
+                <h2>Weekly AI &amp; Compute Briefing</h2>
+                <p>Real inference telemetry, honest hardware numbers, and the tools actually worth your time - every Monday.</p>
+            </div>
+            <div style="display:flex;justify-content:center;">
+<!-- D1 reusable capture module — "Weekly AI & Compute Briefing" (list 14)
+     Additive module; embed on any of the 5 tech domains. Posts through the existing
+     hardened chipradar endpoint (honeypot/origin/rate guard already live).
+     Wired here with site key: briefing-shaynesailab (list 14). -->
+<div class="ai-briefing-capture" style="border:1px solid #2a2a35;border-radius:12px;padding:20px;max-width:520px;background:#0f0f14;color:#e8e8ef;">
+  <h3 style="margin:0 0 6px;font-size:18px;">📡 Weekly AI &amp; Compute Briefing</h3>
+  <p style="margin:0 0 12px;font-size:14px;color:#a8a8b8;">
+    Real inference telemetry every Monday: sustained tok/s movers, true $/1M output cost
+    (hidden thinking tokens included), and the hardware deals actually worth buying.
+    No hype, no invented numbers — unsubscribe anytime.
+  </p>
+  <form id="ai-briefing-form" onsubmit="return aiBriefingSubmit(event)">
+    <input type="hidden" name="site" value="briefing-shaynesailab">
+    <!-- honeypot: keep off-screen, humans never fill it -->
+    <input type="text" name="company_website" value="" tabindex="-1" autocomplete="off"
+           style="position:absolute;left:-9999px;" aria-hidden="true">
+    <input type="email" name="email" required placeholder="you@example.com"
+           style="width:100%;padding:10px;border-radius:8px;border:1px solid #3a3a48;background:#15151d;color:#e8e8ef;margin-bottom:10px;box-sizing:border-box;">
+    <button type="submit" style="width:100%;padding:10px;border:0;border-radius:8px;background:#00c2d8;color:#04121a;font-weight:600;cursor:pointer;">
+      Get the Monday briefing
+    </button>
+    <span id="ai-briefing-msg" style="display:block;margin-top:8px;font-size:13px;"></span>
+  </form>
+</div>
+<script>
+function aiBriefingSubmit(e) {
+  e.preventDefault();
+  var f = e.target, msg = f.querySelector('#ai-briefing-msg');
+  var fd = new FormData(f);   // FormData carries the honeypot field; server treats absence as human
+  fetch('https://chipradar.io/api/affiliate/subscribe', {method: 'POST', body: fd})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      msg.textContent = d.success ? '✓ You\'re on the list — see you Monday.' : (d.message || 'Signup failed, try again.');
+      msg.style.color = d.success ? '#39d98a' : '#ff7a7a';
+      if (d.success) { f.reset(); document.cookie = 'ai_briefing_subscribed=1; max-age=31536000; path=/'; }
+    })
+    .catch(function(){ msg.textContent = 'Network error — please retry.'; msg.style.color = '#ff7a7a'; });
+  return false;
+}
+</script>
+
+            </div>
+<div class="network-nav" style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.85em"><span style="opacity:0.7">Part of our network:</span> <a href="https://devtoolrank.com/comparisons/" title="Developer tool rankings" rel="noopener">DevToolRank.com</a> <a href="https://automatecompare.com/comparisons/" title="Automation &amp; workflow tools" rel="noopener">AutomateCompare.com</a> <a href="https://chipradar.io/" title="SBC &amp; AI-hardware price tracker" rel="noopener">ChipRadar.io</a></div>
+        </div>
+    </section>
     <section class="final-cta">
         <div class="container">
             <span class="section-label">Not Sure Where to Start?</span>
@@ -221,6 +275,7 @@
                 <li><a href="/privacy">Privacy</a></li>
             </ul>
             <p>&copy; 2026 Shayne's AI Lab</p>
+            <div class="network-nav" style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.85em"><span style="opacity:0.7">Part of our network:</span> <a href="https://devtoolrank.com/comparisons/" title="Developer tool rankings" rel="noopener">DevToolRank.com</a> <a href="https://automatecompare.com/comparisons/" title="Automation &amp; workflow tools" rel="noopener">AutomateCompare.com</a> <a href="https://chipradar.io/" title="SBC &amp; AI-hardware price tracker" rel="noopener">ChipRadar.io</a></div>
         </div>
     <p style="font-size:0.78rem;color:var(--text-dim);margin-top:var(--space-xs);">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
 </footer>
