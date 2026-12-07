@@ -1,5 +1,12 @@
 [
   {
+    "title": "Running Agents on a $50 SBC vs Cloud: The Real Cost Breakdown",
+    "slug": "agents-on-sbc-vs-cloud-cost",
+    "date": "2026-12-07",
+    "description": "Monthly cost math for a Raspberry Pi/Rock 5B agent host vs cloud VMs and serverless - power, hardware, reliability trade-offs",
+    "url": "/blog/agents-on-sbc-vs-cloud-cost"
+  },
+  {
     "title": "Claude Code Agent Kits: What to Build First in Your First Weekend",
     "slug": "claude-code-agent-kits-first-build",
     "date": "2026-12-06",
