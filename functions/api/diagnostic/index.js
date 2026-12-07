@@ -20,9 +20,9 @@ const AGENTMAIL_BASE = 'https://api.agentmail.to/v0';
 
 // ── Self-serve catalog: AgentKit templates + approved affiliate tool stack ──
 // Approved fixed prices — the report must never invent per-user numbers.
-const KIT1_CHECKOUT_URL = "https://buy.stripe.com/8x27sL6GV6tF9zWh05bwk04";
-const KIT2_CHECKOUT_URL = "https://buy.stripe.com/aFa6oHe9n05h8vS6lrbwk05";
-const KIT3_CHECKOUT_URL = "https://buy.stripe.com/aFadR99T719l4fC25bbwk06";
+const KIT1_CHECKOUT_URL = "https://buy.stripe.com/3cI8wQf6z76UcCD8yV1RC09";
+const KIT2_CHECKOUT_URL = "https://buy.stripe.com/6oU00k7E78aY5ab8yV1RC0a";
+const KIT3_CHECKOUT_URL = "https://buy.stripe.com/28E14of6zezmgSTdTf1RC0b";
 
 const KITS = {
   kit1: {
