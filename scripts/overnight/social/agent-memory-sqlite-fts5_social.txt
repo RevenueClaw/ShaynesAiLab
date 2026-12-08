@@ -1,0 +1,7 @@
+📝 NEW: Agent Memory with SQLite FTS5: Searchable, Durable, Free
+
+A practical, no-hype comparison for ops teams.
+
+Read the full comparison → https://shaynesailab.com/blog/agent-memory-sqlite-fts5
+
+#AITools #OpsTools #Automation

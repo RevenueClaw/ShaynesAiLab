@@ -1,5 +1,12 @@
 [
   {
+    "title": "Agent Memory with SQLite FTS5: Searchable, Durable, Free",
+    "slug": "agent-memory-sqlite-fts5",
+    "date": "2026-12-08",
+    "description": "Using SQLite FTS5 as agent long-term memory - schema, ranking, and retrieval patterns that beat a vector DB for small corpora",
+    "url": "/blog/agent-memory-sqlite-fts5"
+  },
+  {
     "title": "Running Agents on a $50 SBC vs Cloud: The Real Cost Breakdown",
     "slug": "agents-on-sbc-vs-cloud-cost",
     "date": "2026-12-07",
