@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retry Storms: Why Your Agent Bill Spiked Overnight — Shayne's AI Lab</title>
+    <meta name="description" content="Diagnosing runaway retries - backoff, jitter, circuit breakers, and per-task budgets that stop a transient error becoming a $50 night">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
+    <meta property="og:title" content="Retry Storms: Why Your Agent Bill Spiked Overnight — Shayne's AI Lab">
+    <meta property="og:description" content="Diagnosing runaway retries - backoff, jitter, circuit breakers, and per-task budgets that stop a transient error becoming a $50 night">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/retry-storms-agent-bill">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Retry Storms: Why Your Agent Bill Spiked Overnight -- Shayne's AI Lab",
+        "description": "Diagnosing runaway retries - backoff, jitter, circuit breakers, and per-task budgets that stop a transient error becoming a $50 night",
+        "url": "https://shaynesailab.com/blog/retry-storms-agent-bill/",
+        "datePublished": "2026-12-09",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; }
+        .article-body th, .article-body td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .article-body th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        .article-body td { color: var(--text-secondary); font-size: 0.95rem; }
+        .article-body .affiliate-disclosure { border-left: 2px solid var(--brand-amber); padding: 0.5rem 1rem; margin-bottom: var(--space-lg); background: var(--brand-amber-soft); border-radius: 4px; }
+        .article-body a.affiliate-link { color: var(--brand-teal-light); text-decoration: underline; text-decoration-style: dotted; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/><path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/services" role="menuitem">Services</a></li>
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
+                <li><a href="/resources" role="menuitem">Resources</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Blog</span>
+            <h1>Retry Storms: Why Your Agent Bill Spiked Overnight</h1>
+            <p class="article-meta">December 09, 2026</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p><em>Disclosure: Some links in this post are affiliate links. If you buy through them, we earn a commission at no extra cost to you. We only link tools we've actually run.</em></p>
+
+<h2>Quick Verdict</h2>
+<p>Retry storms are almost never a model problem — they're a missing-guardrail problem. Add full-jitter backoff, a circuit breaker with on-disk state, and a hard per-task dollar budget, and a transient 429 goes back to being a blip instead of a $50 line item.</p>
+
+<h2>Overview</h2>
+<p>A retry storm starts small: an API rate-limits you at 2 a.m., a task fails, and your agent does what you told it to — try again. Then every queued task fails the same way, every one retries on the same fixed interval, and the retries themselves keep the rate limit saturated. By morning you've got thousands of billed calls and zero completed work.</p>
+<p>We've watched this happen in our own OpenClaw swarm: one transient timeout fanned out across 40 queued tasks, each retrying immediately, burning about $38 before the cron cycle ended. The fix wasn't a better model. It was four small pieces of plumbing.</p>
+
+<h2>Spotting a Retry Storm</h2>
+<p>Three tells in your logs or provider dashboard:</p>
+<ul>
+<li><strong>Correlated timestamps.</strong> Failures clustered in the same seconds across unrelated tasks means everything is retrying on the same schedule.</li>
+<li><strong>Error-code dominance.</strong> Mostly 429s or timeouts, not 400s. A 400 means your prompt is broken; a 429 means your retry logic is.</li>
+<li><strong>Cost with no output.</strong> Spend per completed task jumps 5-10x while completions stay flat.</li>
+</ul>
+<p>If you log attempts per task (you should), one query — <code>SELECT task_id, COUNT(*) FROM attempts GROUP BY task_id HAVING COUNT(*) &gt; 3</code> — finds the offenders in seconds.</p>
+
+<h2>The Four Fixes</h2>
+<h3>1. Exponential backoff with full jitter</h3>
+<p>Fixed-interval retries synchronize your fleet — everything hammers the API at once. Backoff without jitter still synchronizes, just slower. Full jitter decorrelates the herd:</p>
+<pre><code>sleep = random.uniform(0, min(CAP, BASE * 2 ** attempt))</code></pre>
+<h3>2. A circuit breaker with persistent state</h3>
+<p>After N consecutive failures, stop retrying entirely for a cooldown window. The part people miss: store breaker state on disk, not in memory. A cron job or workflow that restarts forgets an in-memory breaker and storms again. A one-row SQLite table survives restarts and is shared by every node that can reach the file.</p>
+<h3>3. Per-task budgets</h3>
+<p>Cap attempts <em>and</em> dollars per task. Log estimated cost per attempt, check before each retry:</p>
+<pre><code>if spend_so_far(task_id) &gt;= TASK_BUDGET_USD:
+    mark_dead_letter(task_id)  # human reviews later
+    return</code></pre>
+<p>Dead-letter the task instead of dropping it — you want a queue a human reviews Monday, not silent data loss.</p>
+<h3>4. Idempotency keys</h3>
+<p>Retries that partially succeeded are worse than retries that failed. Pass an idempotency key (or a hash of the task input) so a retried write doesn't create duplicate records, duplicate charges, or duplicate client-facing messages.</p>
+
+<h2>Head-to-Head: Where to Put the Guardrails</h2>
+<p><strong>n8n.</strong> Per-node "Retry On Fail" plus a Wait node gets you backoff in minutes, and self-hosting is free. Weakness: config lives per node, there's no native global spend cap, and jitter needs a Function node. Fine for small workflows; easy to outgrow.</p>
+<p><strong><a href="https://www.make.com/en/register?pc=shaynesailab" class="affiliate-link">Make.com</a>.</strong> The Break error handler gives retries with backoff out of the box, and incomplete-execution storage works well as a dead-letter queue. Weakness: operations-based pricing means every retry is a billed operation — the platform meters your storm the same way the model provider does.</p>
+<p><strong>DIY Python + SQLite + cron.</strong> Total control — budgets, breakers, and jitter in ~60 lines — and it wraps any agent: Claude Code, Codex, ChatGPT via API, whatever. Weakness: you build and maintain it, and there's no dashboard unless you make one.</p>
+<p>Whichever you pick, route dead-lettered tasks somewhere your team actually looks. We file ours into <a href="https://try.web.clickup.com/0vmcctxnm95e" class="affiliate-link">ClickUp</a> so Monday review is a list, not a log dive.</p>
+
+<h2>Price Comparison</h2>
+<table>
+<thead>
+<tr><th>Option</th><th>Cost</th><th>Retry controls</th><th>Main weakness</th></tr>
+</thead>
+<tbody>
+<tr><td>n8n Cloud</td><td>From ~$20/mo (self-host free)</td><td>Per-node retry + Wait</td><td>No global budget cap</td></tr>
+<tr><td>Make.com</td><td>Free tier; Core from ~$9/mo</td><td>Break/retry handlers</td><td>Retries burn operations</td></tr>
+<tr><td>DIY Python + cron</td><td>$0 + your time</td><td>Anything you code</td><td>You maintain it</td></tr>
+<tr><td>Anti-Timeout AgentKit</td><td>$49 one-time</td><td>Prebuilt breaker + budget tables</td><td>Python/SQLite only</td></tr>
+</tbody>
+</table>
+
+<h2>Who Each Is For</h2>
+<ul>
+<li><strong>n8n:</strong> ops teams already living in n8n who need good-enough retry behavior today.</li>
+<li><strong>Make.com:</strong> non-engineers who want visual error handling and can accept per-operation metering.</li>
+<li><strong>DIY / AgentKit:</strong> anyone running headless agents (Claude Code, Codex, cron, OpenClaw) where spend caps must survive restarts and work across nodes.</li>
+</ul>
+
+<h2>Next Steps</h2>
+<p>If you want the breaker, budget tables, and dead-letter queue already wired up, our <a href="/products#kit-1">Anti-Timeout Cron &amp; SQLite Vault AgentKit</a> ($49) is the exact setup we run in production; the <a href="/products#kit-3">Multi-Node Orchestrator &amp; QA Bundle</a> ($149) extends it with fleet-wide budget enforcement. Start free with the <a href="/cheatsheet">OpenClaw Anti-Timeout &amp; Multi-Node Routing Cheatsheet</a>, and watch live API pricing and rate-limit telemetry at <a href="https://chipradar.io">chipradar.io</a> — a 429 wave is easier to ride out when you can see it coming.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Inline email capture CTA -->
+    <section class="section" style="text-align:center;background:var(--bg-glass);border:1px solid var(--border);border-radius:12px;margin:2rem auto;max-width:600px;padding:2rem 1.5rem;">
+        <h3 style="margin-bottom:0.5rem;">Get Weekly Ops Tips</h3>
+        <p style="color:var(--text-muted);margin-bottom:1rem;font-size:0.9rem;">Free automation workflows, tool comparisons, and ops templates — once a week, no spam.</p>
+        <form id="blog-subscribe-form" style="display:flex;gap:0.5rem;max-width:400px;margin:0 auto;">
+            <input type="email" name="email" placeholder="you@example.com" required style="flex:1;padding:0.6rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font-size:0.9rem;">
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;flex-shrink:0;">Subscribe</button>
+        </form>
+        <p style="margin-top:0.5rem;font-size:0.78rem;color:var(--text-dim);">No spam, ever. <a href="/privacy">Privacy policy</a>.</p>
+        <div id="blog-subscribe-success" style="display:none;"><p style="color:var(--brand-green);">✓ Check your email!</p></div>
+    </section>
+
+    <script>
+    document.addEventListener('DOMContentLoaded',function(){var f=document.getElementById('blog-subscribe-form');if(!f)return;f.addEventListener('submit',async function(e){e.preventDefault();var em=this.querySelector('input[type=email]').value;var b=this.querySelector('button');b.disabled=true;b.textContent='Sending...';try{var r=await fetch('/api/starter-kit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,source:'blog-cta'})});if(r.ok){f.style.display='none';document.getElementById('blog-subscribe-success').style.display='block'}}catch(e){}b.disabled=false;b.textContent='Subscribe'})});
+    </script>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Share This Article</span>
+            <p style="color:var(--text-muted);">If you found this useful, share it with someone else.</p>
+            <p style="margin-bottom:var(--space-md);">
+                <a href="https://twitter.com/intent/tweet?text=Retry Storms: Why Your Agent Bill Spiked Overnight%20—%20a%20practical%20comparison%20for%20ops%20teams&url=https://shaynesailab.com/blog/retry-storms-agent-bill" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on Twitter</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shaynesailab.com/blog/retry-storms-agent-bill" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on LinkedIn</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>Put This Into Production</h2>
+            <a href="/products" class="btn btn-primary">Browse the AgentKits ($49+)</a>
+            <a href="/cheatsheet" class="btn btn-secondary">Get the Free Cheatsheet</a>
+            <a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live AI Compute Telemetry</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/services">Services</a></li>
+                <li><a href="/products">Products</a></li>
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-top:0.5rem;">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
+    </footer>
+    <script>
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
+    </script>
+    <script src="/scripts/conversion.js?v=20261130a" defer></script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+</body>
+</html>

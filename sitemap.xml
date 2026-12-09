@@ -41,6 +41,11 @@
     <changefreq>yearly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/retry-storms-agent-bill</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/agent-memory-sqlite-fts5</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>

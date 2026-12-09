@@ -1,5 +1,12 @@
 [
   {
+    "title": "Retry Storms: Why Your Agent Bill Spiked Overnight",
+    "slug": "retry-storms-agent-bill",
+    "date": "2026-12-09",
+    "description": "Diagnosing runaway retries - backoff, jitter, circuit breakers, and per-task budgets that stop a transient error becoming a $50 night",
+    "url": "/blog/retry-storms-agent-bill"
+  },
+  {
     "title": "Agent Memory with SQLite FTS5: Searchable, Durable, Free",
     "slug": "agent-memory-sqlite-fts5",
     "date": "2026-12-08",
