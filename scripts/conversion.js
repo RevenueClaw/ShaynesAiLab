@@ -16,6 +16,17 @@
     const FORM_ACTION = 'https://api.shaynesailab.com/api/lead-magnet-signup';
     const TRACK_ENDPOINT = 'https://api.shaynesailab.com/api/track';
 
+    // ── Bot filter: keep bot-inflated traffic out of conversion metrics ───────
+    const KNOWN_BOT_UAS = /bot|crawl|spider|headless|selenium|phantomjs|shaynesailab-health-monitor/i;
+    function isBot() {
+        try {
+            if (window.navigator.webdriver) return true;
+            const ua = window.navigator.userAgent || '';
+            if (KNOWN_BOT_UAS.test(ua)) return true;
+        } catch (e) {}
+        return false;
+    }
+
     function createEl(tag, attrs, styles) {
         const el = document.createElement(tag);
         if (attrs) Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
@@ -26,6 +37,7 @@
     // ── Analytics ────────────────────────────────────────────────────────────
     function track(event, data) {
         try {
+            if (isBot()) return;  // exclude bot-inflated sessions
             const payload = Object.assign({
                 event: event,
                 page: location.pathname,
@@ -209,7 +221,8 @@
         document.querySelectorAll('a[href*="buy.stripe.com"]').forEach(function(btn) {
             if (btn.dataset.sailabBuyTracked) return;
             btn.dataset.sailabBuyTracked = 'true';
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function(e) {
+                if (e && !e.isTrusted) return;  // ignore scripted/bot clicks
                 track('buy_click', { target: btn.getAttribute('href'), source: path });
             });
         });
