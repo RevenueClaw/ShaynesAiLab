@@ -1,0 +1,7 @@
+📝 NEW: Building a Price-Drop Agent in Python + SQLite
+
+A practical, no-hype comparison for ops teams.
+
+Read the full comparison → https://shaynesailab.com/blog/price-drop-agent-python-sqlite
+
+#AITools #OpsTools #Automation

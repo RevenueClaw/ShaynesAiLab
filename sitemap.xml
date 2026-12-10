@@ -41,6 +41,11 @@
     <changefreq>yearly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/price-drop-agent-python-sqlite</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/retry-storms-agent-bill</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>

@@ -1,5 +1,12 @@
 [
   {
+    "title": "Building a Price-Drop Agent in Python + SQLite",
+    "slug": "price-drop-agent-python-sqlite",
+    "date": "2026-12-10",
+    "description": "A working price monitor - hash snapshots, diff detection, alert dispatch - the same pattern behind production deal trackers",
+    "url": "/blog/price-drop-agent-python-sqlite"
+  },
+  {
     "title": "Retry Storms: Why Your Agent Bill Spiked Overnight",
     "slug": "retry-storms-agent-bill",
     "date": "2026-12-09",
