@@ -1,5 +1,12 @@
 [
   {
+    "title": "Cursor vs Claude Code for Repo-Scale Automation",
+    "slug": "cursor-vs-claude-code-repo-automation",
+    "date": "2026-12-12",
+    "description": "Agentic coders on a real multi-file repo - context handling, terminal access, review loops, and cost per task",
+    "url": "/blog/cursor-vs-claude-code-repo-automation"
+  },
+  {
     "title": "Building a Price-Drop Agent in Python + SQLite",
     "slug": "price-drop-agent-python-sqlite",
     "date": "2026-12-10",

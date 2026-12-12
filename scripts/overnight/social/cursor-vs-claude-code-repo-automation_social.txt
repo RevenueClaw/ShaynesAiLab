@@ -1,0 +1,7 @@
+📝 NEW: Cursor vs Claude Code for Repo-Scale Automation
+
+A practical, no-hype comparison for ops teams.
+
+Read the full comparison → https://shaynesailab.com/blog/cursor-vs-claude-code-repo-automation
+
+#AITools #OpsTools #Automation
