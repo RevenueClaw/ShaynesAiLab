@@ -1,5 +1,12 @@
 [
   {
+    "title": "Prompt Caching: The 4x Cost Cut Most Agent Builders Miss",
+    "slug": "prompt-caching-4x-cost-cut",
+    "date": "2026-12-13",
+    "description": "Structuring prompts for provider cache hits - stable prefixes, cache TTLs, and measured savings on repetitive agent calls",
+    "url": "/blog/prompt-caching-4x-cost-cut"
+  },
+  {
     "title": "Cursor vs Claude Code for Repo-Scale Automation",
     "slug": "cursor-vs-claude-code-repo-automation",
     "date": "2026-12-12",
