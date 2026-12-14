@@ -1,5 +1,12 @@
 [
   {
+    "title": "Zero-Token Watchdogs: Health Checks That Cost Nothing",
+    "slug": "zero-token-agent-watchdogs",
+    "date": "2026-12-14",
+    "description": "Shell/Python watchdogs for agents - heartbeat files, TTL checks, and DOWN/RECOVERED alerts that never call an LLM",
+    "url": "/blog/zero-token-agent-watchdogs"
+  },
+  {
     "title": "Prompt Caching: The 4x Cost Cut Most Agent Builders Miss",
     "slug": "prompt-caching-4x-cost-cut",
     "date": "2026-12-13",

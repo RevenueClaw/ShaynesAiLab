@@ -41,6 +41,11 @@
     <changefreq>yearly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/zero-token-agent-watchdogs</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/prompt-caching-4x-cost-cut</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
