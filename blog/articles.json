@@ -1,5 +1,12 @@
 [
   {
+    "title": "Agent Observability Without SaaS: Logs, Hashes, and a SQLite Ledger",
+    "slug": "agent-observability-sqlite-ledger",
+    "date": "2026-12-16",
+    "description": "A local audit trail for agents - structured logs, content hashes, run ledgers - so you can reconstruct any decision",
+    "url": "/blog/agent-observability-sqlite-ledger"
+  },
+  {
     "title": "Zero-Token Watchdogs: Health Checks That Cost Nothing",
     "slug": "zero-token-agent-watchdogs",
     "date": "2026-12-14",
