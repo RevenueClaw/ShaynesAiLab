@@ -1,5 +1,12 @@
 [
   {
+    "title": "From Cron to Agent: When to Upgrade Your Automation",
+    "slug": "cron-to-agent-upgrade",
+    "date": "2026-12-18",
+    "description": "A decision framework - what belongs in deterministic cron vs an LLM step - with cost and reliability criteria",
+    "url": "/blog/cron-to-agent-upgrade"
+  },
+  {
     "title": "Agent Observability Without SaaS: Logs, Hashes, and a SQLite Ledger",
     "slug": "agent-observability-sqlite-ledger",
     "date": "2026-12-16",

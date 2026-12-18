@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Cron to Agent: When to Upgrade Your Automation — Shayne's AI Lab</title>
+    <meta name="description" content="A decision framework - what belongs in deterministic cron vs an LLM step - with cost and reliability criteria">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
+    <meta property="og:title" content="From Cron to Agent: When to Upgrade Your Automation — Shayne's AI Lab">
+    <meta property="og:description" content="A decision framework - what belongs in deterministic cron vs an LLM step - with cost and reliability criteria">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/cron-to-agent-upgrade">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "From Cron to Agent: When to Upgrade Your Automation -- Shayne's AI Lab",
+        "description": "A decision framework - what belongs in deterministic cron vs an LLM step - with cost and reliability criteria",
+        "url": "https://shaynesailab.com/blog/cron-to-agent-upgrade/",
+        "datePublished": "2026-12-18",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; }
+        .article-body th, .article-body td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .article-body th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        .article-body td { color: var(--text-secondary); font-size: 0.95rem; }
+        .article-body .affiliate-disclosure { border-left: 2px solid var(--brand-amber); padding: 0.5rem 1rem; margin-bottom: var(--space-lg); background: var(--brand-amber-soft); border-radius: 4px; }
+        .article-body a.affiliate-link { color: var(--brand-teal-light); text-decoration: underline; text-decoration-style: dotted; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/><path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/services" role="menuitem">Services</a></li>
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
+                <li><a href="/resources" role="menuitem">Resources</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Blog</span>
+            <h1>From Cron to Agent: When to Upgrade Your Automation</h1>
+            <p class="article-meta">December 18, 2026</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p><em>Disclosure: This post contains affiliate links. If you buy through them, we earn a commission at no extra cost to you. We only link tools we've run ourselves.</em></p>
+
+<h2>Quick Verdict</h2>
+<p>Keep every step with a known input/output contract in cron. Add an LLM step only where the input is unstructured and the task requires judgment — then wrap that step in deterministic validation. The pattern that survives production is hybrid: cron triggers, code filters, the model judges, code verifies.</p>
+
+<h2>Overview</h2>
+<p>The "cron vs. agent" framing is wrong. Cron is a scheduler; an LLM is a judgment engine. The expensive failures come from confusing the two: putting an agent in charge of retries and file moves (cron does this for $0), or writing 400 lines of regex to parse inbound emails (a small model does this for fractions of a cent).</p>
+<p>In our OpenClaw swarm, roughly 90% of automation steps are deterministic. The LLM earns its cost in the other 10% — triage, classification, summarization, extraction. This is the checklist we use to decide which is which.</p>
+
+<h2>The Decision Framework</h2>
+<p>Score each <em>step</em>, not the whole workflow:</p>
+<table>
+<tr><th>Signal</th><th>Points to</th></tr>
+<tr><td>Input is structured (API JSON, CSV, DB rows)</td><td>Cron</td></tr>
+<tr><td>Input is unstructured prose (emails, tickets, PDFs)</td><td>LLM</td></tr>
+<tr><td>You can write a pass/fail test for the output</td><td>Cron</td></tr>
+<tr><td>"Correct" output shifts week to week</td><td>LLM</td></tr>
+<tr><td>A plausible-but-wrong output is dangerous</td><td>Cron, or LLM + human review</td></tr>
+<tr><td>High volume, tight budget</td><td>Cron, or LLM with a small model only</td></tr>
+<tr><td>Logic changes faster than you can redeploy</td><td>LLM</td></tr>
+</table>
+
+<h2>Head-to-Head: Cron vs. LLM Step vs. Managed Orchestrator</h2>
+
+<h3>Cron + a script</h3>
+<p>Strengths: free, deterministic, auditable, debuggable at 3 a.m., thirty years of track record. Weaknesses: zero tolerance for ambiguity — it does exactly what you wrote, including the bugs. Every edge case is yours to maintain.</p>
+
+<h3>An LLM step</h3>
+<p>Strengths: handles ambiguity — classification, extraction, "is this diff risky?" — without hand-written rules. Weaknesses: non-deterministic output, per-run cost, prompt drift, and the dangerous one: quiet failures. It returns HTTP 200 and a confident wrong answer.</p>
+
+<h3>Managed orchestrators (n8n, Make.com)</h3>
+<p>Tools like n8n or <a href="https://www.make.com/en/register?pc=shaynesailab" class="affiliate-link">Make.com</a> sit in the middle: visual workflows, built-in human-approval steps, hundreds of SaaS integrations. Strengths: fast to ship, no server to babysit, readable by non-engineers. Weaknesses: per-operation pricing bites at volume, it's another platform to maintain, and — the part people miss — it doesn't remove the decision. You still choose which nodes are deterministic and which call a model.</p>
+
+<h2>Price Comparison</h2>
+<table>
+<tr><th>Layer</th><th>Typical setup</th><th>Real cost</th></tr>
+<tr><td>Scheduler</td><td>cron on any Linux box</td><td>$0 — a $6/mo VPS runs thousands of jobs</td></tr>
+<tr><td>Single LLM call</td><td>Classify/extract, Haiku or GPT-4o-mini class</td><td>~$0.001–0.005/run; a job every 5 min lands near $10–40/mo</td></tr>
+<tr><td>Agentic loop</td><td>10–20 tool calls, Sonnet class</td><td>~$0.30–1.50/run; hourly execution is $200–1,000/mo</td></tr>
+<tr><td>Orchestrator</td><td>Make.com / n8n Cloud</td><td>Free tiers exist; paid starts ~$9–20/mo, scales per operation</td></tr>
+</table>
+<p>The trap: one LLM call is nearly free, so teams upgrade a cron job to an "agent" with a tool-use loop and multiply the token bill 50–100x. If a single structured call solves it, don't build a loop.</p>
+
+<h2>Reliability Criteria</h2>
+<p>Cron fails loudly — non-zero exit, missed heartbeat, your monitoring pages you. LLMs fail quietly. Budget for guardrails:</p>
+<ul>
+<li>Structured output (JSON mode) validated against a schema before anything downstream runs</li>
+<li>Canary inputs with known answers, checked on every deploy</li>
+<li>A deterministic fallback path when validation fails</li>
+<li>Human review for anything irreversible (sends, deletes, purchases)</li>
+</ul>
+<p>Rule of thumb: if a plausible-but-wrong output costs more than the model saves, the step stays deterministic.</p>
+
+<h2>Who Each Is For</h2>
+<ul>
+<li><strong>Pure cron:</strong> ETL, backups, report generation, polling known APIs — anything with a contract.</li>
+<li><strong>LLM step:</strong> triaging inbound email or tickets, extracting fields from PDFs, summarizing diffs, classifying intent.</li>
+<li><strong>Managed orchestrator:</strong> teams without a dedicated engineer, heavy SaaS-integration work, or workflows needing approval gates.</li>
+<li><strong>Hybrid (most teams):</strong> cron fires → code dedupes and filters → the model judges the survivors → code validates and acts.</li>
+</ul>
+
+<h2>Next Steps</h2>
+<p>If this framework sent you back to cron, harden it properly: <a href="/products#kit-1">Kit-1 — Anti-Timeout Cron &amp; SQLite Vault ($49)</a> ships the watchdog wrappers, lock files, and SQLite run ledger we use so cron jobs survive timeouts and stay auditable. Scaling agent steps across machines? <a href="/products#kit-3">Kit-3 — Multi-Node Orchestrator &amp; QA Bundle ($149)</a> covers routing and output validation. Start free with the <a href="/cheatsheet">OpenClaw Anti-Timeout &amp; Multi-Node Routing Cheatsheet</a>, and check <a href="https://chipradar.io">chipradar.io</a> for live API pricing and latency telemetry before committing a workflow to a model.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Inline email capture CTA -->
+    <section class="section" style="text-align:center;background:var(--bg-glass);border:1px solid var(--border);border-radius:12px;margin:2rem auto;max-width:600px;padding:2rem 1.5rem;">
+        <h3 style="margin-bottom:0.5rem;">Get Weekly Ops Tips</h3>
+        <p style="color:var(--text-muted);margin-bottom:1rem;font-size:0.9rem;">Free automation workflows, tool comparisons, and ops templates — once a week, no spam.</p>
+        <form id="blog-subscribe-form" style="display:flex;gap:0.5rem;max-width:400px;margin:0 auto;">
+            <input type="email" name="email" placeholder="you@example.com" required style="flex:1;padding:0.6rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font-size:0.9rem;">
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;flex-shrink:0;">Subscribe</button>
+        </form>
+        <p style="margin-top:0.5rem;font-size:0.78rem;color:var(--text-dim);">No spam, ever. <a href="/privacy">Privacy policy</a>.</p>
+        <div id="blog-subscribe-success" style="display:none;"><p style="color:var(--brand-green);">✓ Check your email!</p></div>
+    </section>
+
+    <script>
+    document.addEventListener('DOMContentLoaded',function(){var f=document.getElementById('blog-subscribe-form');if(!f)return;f.addEventListener('submit',async function(e){e.preventDefault();var em=this.querySelector('input[type=email]').value;var b=this.querySelector('button');b.disabled=true;b.textContent='Sending...';try{var r=await fetch('/api/starter-kit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,source:'blog-cta'})});if(r.ok){f.style.display='none';document.getElementById('blog-subscribe-success').style.display='block'}}catch(e){}b.disabled=false;b.textContent='Subscribe'})});
+    </script>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Share This Article</span>
+            <p style="color:var(--text-muted);">If you found this useful, share it with someone else.</p>
+            <p style="margin-bottom:var(--space-md);">
+                <a href="https://twitter.com/intent/tweet?text=From Cron to Agent: When to Upgrade Your Automation%20—%20a%20practical%20comparison%20for%20ops%20teams&url=https://shaynesailab.com/blog/cron-to-agent-upgrade" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on Twitter</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shaynesailab.com/blog/cron-to-agent-upgrade" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on LinkedIn</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>Put This Into Production</h2>
+            <a href="/products" class="btn btn-primary">Browse the AgentKits ($49+)</a>
+            <a href="/cheatsheet" class="btn btn-secondary">Get the Free Cheatsheet</a>
+            <a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live AI Compute Telemetry</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/services">Services</a></li>
+                <li><a href="/products">Products</a></li>
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-top:0.5rem;">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
+    </footer>
+    <script>
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
+    </script>
+    <script src="/scripts/conversion.js?v=20261130a" defer></script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+</body>
+</html>
