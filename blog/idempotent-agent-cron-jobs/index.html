@@ -81,6 +81,17 @@
 <p>Idempotency for agent cron jobs is not a library you install — it's a dedupe key plus a unique constraint plus a lease, and it costs you about 30 lines of SQLite. If your agent touches money, email, or tickets, build that before you build anything else.</p>
 
 <h2>Overview: The Retry Problem Is a Design Problem</h2>
+<!-- sla-cta:mid -->
+<div class="sla-cta-mid" style="margin:2rem 0;padding:1.25rem 1.5rem;border:1px solid var(--border);border-radius:12px;background:var(--bg-glass);">
+<p style="margin:0 0 0.5rem;font-weight:700;color:var(--text);">Not sure where AI actually pays off in your ops?</p>
+<p style="margin:0 0 1rem;color:var(--text-secondary);">Run the free 2-minute Ops Diagnostic — it maps your highest-impact workflow and the exact AgentKit to ship it.</p>
+<p style="margin:0;display:flex;gap:0.5rem;flex-wrap:wrap;">
+<a href="/diagnostic" class="btn btn-primary" style="display:inline-block;">Run the Free Diagnostic</a>
+<a href="/products" class="btn btn-secondary" style="display:inline-block;">AgentKits ($49–$149)</a>
+</p>
+</div>
+<!-- /sla-cta:mid -->
+
 <p>The failure mode is boring and predictable. A cron job fires at 09:00. Your agent calls a model, writes a row, posts to Slack, and creates a Stripe invoice. At 09:01 the process is killed — OOM, network partition, container eviction, or your LLM call just ran past the timeout. Cron fires again at 09:05. Now you have two invoices.</p>
 <p>Retries are not the bug. Retries are the only reason your pipeline survives at all. The bug is that the job's <em>identity</em> was tied to the run instead of the work. Fix that and retries become free.</p>
 
@@ -162,7 +173,19 @@
         </div>
     </section>
 
-    <footer>
+    <!-- sla-cta:bottom -->
+<section class="section" style="text-align:center;">
+    <div class="container">
+        <span class="section-label">Free Ops Diagnostic</span>
+        <h2>Find Your Highest-Impact AI Workflow</h2>
+        <p style="color:var(--text-secondary);max-width:560px;margin:0 auto 1rem;">Answer 6 questions, get a personalized workflow recommendation and the exact AgentKit ($49–$149) to build it — no sales call.</p>
+        <a href="/diagnostic" class="btn btn-primary">Run the Free Diagnostic</a>
+        <a href="/products" class="btn btn-secondary">Browse AgentKits ($49–$149)</a>
+    </div>
+</section>
+<!-- /sla-cta:bottom -->
+
+<footer>
         <div class="container">
             <ul class="footer-links">
                 <li><a href="/services">Services</a></li>

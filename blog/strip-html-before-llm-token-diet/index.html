@@ -81,6 +81,17 @@
 <p>A regex pass plus <code>html.unescape()</code> with a hard character ceiling removes 80–90% of input tokens for roughly 20 lines of code. Reach for <code>trafilatura</code> or <code>selectolax</code> only when you need the main article body extracted from a genuinely noisy page — not for feeds, emails, or API payloads.</p>
 
 <h2>Overview</h2>
+<!-- sla-cta:mid -->
+<div class="sla-cta-mid" style="margin:2rem 0;padding:1.25rem 1.5rem;border:1px solid var(--border);border-radius:12px;background:var(--bg-glass);">
+<p style="margin:0 0 0.5rem;font-weight:700;color:var(--text);">Not sure where AI actually pays off in your ops?</p>
+<p style="margin:0 0 1rem;color:var(--text-secondary);">Run the free 2-minute Ops Diagnostic — it maps your highest-impact workflow and the exact AgentKit to ship it.</p>
+<p style="margin:0;display:flex;gap:0.5rem;flex-wrap:wrap;">
+<a href="/diagnostic" class="btn btn-primary" style="display:inline-block;">Run the Free Diagnostic</a>
+<a href="/products" class="btn btn-secondary" style="display:inline-block;">AgentKits ($49–$149)</a>
+</p>
+</div>
+<!-- /sla-cta:mid -->
+
 <p>Most ingestion pipelines hand the model whatever the HTTP client returned. That means <code>&lt;style&gt;</code> blocks, tracking pixels, base64 images, nav menus, and footer boilerplate all get tokenized, billed, and shoved into the context window.</p>
 <p>The numbers are not subtle. A typical HTML email or RSS item is 25–40 KB of markup wrapping 4–8 KB of readable text. At roughly 4 characters per token, that is ~8,000 tokens in and ~1,500 tokens out — an 80%+ cut before you touch anything else.</p>
 <p>Run 5,000 items a day and you are sending ~37.5M input tokens daily instead of ~6M. That is 1.1B tokens a month versus 180M.</p>
@@ -165,7 +176,19 @@ def clean(raw: str, max_chars: int = 6000) -> str:
         </div>
     </section>
 
-    <footer>
+    <!-- sla-cta:bottom -->
+<section class="section" style="text-align:center;">
+    <div class="container">
+        <span class="section-label">Free Ops Diagnostic</span>
+        <h2>Find Your Highest-Impact AI Workflow</h2>
+        <p style="color:var(--text-secondary);max-width:560px;margin:0 auto 1rem;">Answer 6 questions, get a personalized workflow recommendation and the exact AgentKit ($49–$149) to build it — no sales call.</p>
+        <a href="/diagnostic" class="btn btn-primary">Run the Free Diagnostic</a>
+        <a href="/products" class="btn btn-secondary">Browse AgentKits ($49–$149)</a>
+    </div>
+</section>
+<!-- /sla-cta:bottom -->
+
+<footer>
         <div class="container">
             <ul class="footer-links">
                 <li><a href="/services">Services</a></li>

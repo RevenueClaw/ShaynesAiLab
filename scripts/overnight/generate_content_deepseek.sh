@@ -136,7 +136,8 @@ Requirements:
 - For ClickUp link use: <a href="https://try.web.clickup.com/0vmcctxnm95e" class="affiliate-link">ClickUp</a>
 - For Fireflies link use: <a href="https://fireflies.ai/?fpr=shayne10" class="affiliate-link">Fireflies.ai</a>
 - Keep the tone neutral, not promotional
-- End with a "Next Steps" section (h2) whose inline CTAs point ONLY to: our AgentKits (/products#kit-1 - Anti-Timeout Cron & SQLite Vault, $49; /products#kit-2 - SHA-256 Pricing-Diff Radar, $69; /products#kit-3 - Multi-Node Orchestrator & QA Bundle, $149; pick the 1-2 most relevant), the free guide (/cheatsheet - The OpenClaw Anti-Timeout & Multi-Node Routing Cheatsheet), and live compute/API telemetry (https://chipradar.io)."""
+- End with a "Next Steps" section (h2) whose inline CTAs point ONLY to: our AgentKits (/products#kit-1 - Anti-Timeout Cron & SQLite Vault, $49; /products#kit-2 - SHA-256 Pricing-Diff Radar, $69; /products#kit-3 - Multi-Node Orchestrator & QA Bundle, $149; pick the 1-2 most relevant), the free guide (/cheatsheet - The OpenClaw Anti-Timeout & Multi-Node Routing Cheatsheet), the free Ops Diagnostic (/diagnostic), and live compute/API telemetry (https://chipradar.io).
+- Include ONE mid-article callout (a plain <div> with a bold line, a one-sentence pitch, and two links: /diagnostic and /products) placed after the 2nd <h2>."""
 
 payload = {
     'model': 'moonshotai/kimi-k3',
@@ -326,6 +327,7 @@ PYEOF
         <div class="container">
             <span class="section-label">Keep Exploring</span>
             <h2>Put This Into Production</h2>
+            <a href="/diagnostic" class="btn btn-primary">Run the Free Ops Diagnostic</a>
             <a href="/products" class="btn btn-primary">Browse the AgentKits (\$49+)</a>
             <a href="/cheatsheet" class="btn btn-secondary">Get the Free Cheatsheet</a>
             <a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live AI Compute Telemetry</a>
