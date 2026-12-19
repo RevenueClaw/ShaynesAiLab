@@ -11,7 +11,7 @@
 # Cost: ~$0.06/article (DeepSeek V4 Flash, 1500-2000 tokens/response)
 #
 # Schedule: nightly at 1:00 AM EDT
-# API: OpenRouter → moonshotai/kimi-k3
+# API: OpenRouter -> deepseek/deepseek-v4.1-flash (low-cost; reasoning disabled)
 
 set -euo pipefail
 umask 002
@@ -48,12 +48,9 @@ TOPICS=(
     '{"topic":"SQLite Work Queues: Durable Job State for Agents Without a Server","slug":"sqlite-work-queues-for-agents","focus":"SQLite (WAL + FTS5) as the coordination layer for agent jobs: claim rows, heartbeat TTLs, retry bookkeeping, and a searchable audit trail"}'
     '{"topic":"Local Ollama + Cloud Routing: A Cost-Aware Model Dispatch Table","slug":"ollama-vs-cloud-routing","focus":"Routing matrix across local Ollama models, budget API workhorses, and frontier APIs - capability, context length, cost, and fallback design"}'
     '{"topic":"AI Agent Failure Modes: What Breaks at 3 AM and How to Catch It","slug":"ai-agent-failure-modes","focus":"Practical failure catalog for autonomous agents - API outages, context overflow, prompt creep, runaway loops - with watchdog and kill-on-sight patterns"}'
-    '{"topic":"Claude Code vs Cursor vs Codex: Which Agentic Coder Fits Your Ops Stack?","slug":"claude-code-vs-cursor-vs-codex","focus":"Hands-on comparison of agentic coding tools for automation work: repo awareness, terminal access, pricing, and where each wins"}'
     '{"topic":"Idempotent Cron Jobs for AI Agents: Retry Without Regret","slug":"idempotent-agent-cron-jobs","focus":"Designing agent tasks that can safely re-run: unique constraints, dedupe keys, state machines, and exactly-once effects on external services"}'
-    '{"topic":"n8n vs Make vs Zapier for Agent Pipelines in 2026","slug":"n8n-vs-make-vs-zapier-agents","focus":"Comparing workflow platforms as the glue layer around AI agents - webhooks, error handling, self-hosting, and per-task pricing math"}'
     '{"topic":"Multi-Node Agent Swarms: Routing Tasks Across Three Machines on a Home LAN","slug":"multi-node-agent-swarms","focus":"Orchestrating cheap + powerful nodes (ARM SBC, Pi, GPU laptop): task routing rules, thermal guards, fallback gateways, and zero-token watchdogs"}'
     '{"topic":"Strip the HTML Before Your LLM Sees It: A 90% Token Diet","slug":"strip-html-before-llm-token-diet","focus":"Pre-filtering feeds, emails, and pages to clean text before model calls - regex + unescape pipelines, size ceilings, and measured cost drops"}'
-    '{"topic":"Best Open-Source AI Stack for Small Ops Teams (2026)","slug":"best-open-source-ai-stack-ops","focus":"Ollama, llama.cpp, vLLM, SQLite, cron - honest comparison of the open-source pieces that run production agent workflows without SaaS pricing"}'
     '{"topic":"Deterministic QA Gates: Python Checks Before the LLM Acts","slug":"deterministic-qa-gates-agents","focus":"Validation-first agent pipelines - schema checks, link assertion, hash verification - so models only touch judgment calls"}'
     '{"topic":"Self-Hosting an AI Agent Workflow Without a Server","slug":"self-host-agent-no-server","focus":"Running durable agent jobs on a laptop or SBC with SQLite + cron - no cloud, no Docker required, full data ownership"}'
     '{"topic":"Claude Code Agent Kits: What to Build First in Your First Weekend","slug":"claude-code-agent-kits-first-build","focus":"A concrete starter path for building agent workflows with Claude Code - repo layout, SQLite queue, first automation, guardrails"}'
@@ -61,7 +58,6 @@ TOPICS=(
     '{"topic":"Agent Memory with SQLite FTS5: Searchable, Durable, Free","slug":"agent-memory-sqlite-fts5","focus":"Using SQLite FTS5 as agent long-term memory - schema, ranking, and retrieval patterns that beat a vector DB for small corpora"}'
     '{"topic":"Retry Storms: Why Your Agent Bill Spiked Overnight","slug":"retry-storms-agent-bill","focus":"Diagnosing runaway retries - backoff, jitter, circuit breakers, and per-task budgets that stop a transient error becoming a $50 night"}'
     '{"topic":"Building a Price-Drop Agent in Python + SQLite","slug":"price-drop-agent-python-sqlite","focus":"A working price monitor - hash snapshots, diff detection, alert dispatch - the same pattern behind production deal trackers"}'
-    '{"topic":"Cursor vs Claude Code for Repo-Scale Automation","slug":"cursor-vs-claude-code-repo-automation","focus":"Agentic coders on a real multi-file repo - context handling, terminal access, review loops, and cost per task"}'
     '{"topic":"Prompt Caching: The 4x Cost Cut Most Agent Builders Miss","slug":"prompt-caching-4x-cost-cut","focus":"Structuring prompts for provider cache hits - stable prefixes, cache TTLs, and measured savings on repetitive agent calls"}'
     '{"topic":"Zero-Token Watchdogs: Health Checks That Cost Nothing","slug":"zero-token-agent-watchdogs","focus":"Shell/Python watchdogs for agents - heartbeat files, TTL checks, and DOWN/RECOVERED alerts that never call an LLM"}'
     '{"topic":"Agent Observability Without SaaS: Logs, Hashes, and a SQLite Ledger","slug":"agent-observability-sqlite-ledger","focus":"A local audit trail for agents - structured logs, content hashes, run ledgers - so you can reconstruct any decision"}'
@@ -102,7 +98,7 @@ generate_article() {
     
     echo "[$(date)] Generating: $topic ($slug)" | tee -a "$LOG_FILE"
     echo "Focus: $focus" | tee -a "$LOG_FILE"
-    echo "Model: moonshotai/kimi-k3 via OpenRouter" | tee -a "$LOG_FILE"
+    echo "Model: deepseek/deepseek-v4.1-flash via OpenRouter" | tee -a "$LOG_FILE"
     
     export OPENROUTER_API_KEY GEN_TOPIC="$topic" GEN_FOCUS="$focus"
     
@@ -115,38 +111,35 @@ API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 TOPIC = os.environ.get("GEN_TOPIC", "")
 FOCUS = os.environ.get("GEN_FOCUS", "")
 
-system_prompt = "You are a technical blogger for Shayne's AI Lab, which sells self-install AgentKits - pure Python + SQLite workflow kits that work with ANY AI agent or automation stack (Claude Code, Cursor, Codex, ChatGPT, n8n, plain cron) and are battle-tested in a production OpenClaw swarm. Write direct, practical posts for ops and engineering teams at 1-50 person companies. Be specific about pricing, code, and real-world trade-offs. No hype, no superlatives, and never pitch consulting, retainers, discovery calls, or workshops. Include affiliate links where relevant."
+system_prompt = "You are a technical engineer-blogger for Shayne's AI Lab, which sells self-install AgentKits - pure Python + SQLite workflow kits that run with any AI agent or automation stack. Write hands-on engineering post-mortems and build guides for ops/engineering teams at 1-50 person companies. Stay STRICTLY in-lane: Python + SQLite agent patterns, cron/dispatch reliability, HTML/token reduction, SHA-256 change detection and diffing, multi-node swarm orchestration, and real inference/hardware cost breakdowns. Be concrete. NEVER invent benchmarks, prices, or metrics - state a number only when the topic/focus provides it; otherwise describe the method qualitatively. No hype, no superlatives, no tool roundups or 'Best X' listicles, no SaaS/CRM reviews, no consumer-gear or office-setup content. Never pitch consulting, retainers, discovery calls, or workshops."
 
-user_prompt = f"""Write a 500-800 word blog article for shaynesailab.com on the topic: "{TOPIC}"
+user_prompt = f"""Write a 600-900 word hands-on engineering article for shaynesailab.com on the topic: "{TOPIC}"
 
 Focus: {FOCUS}
 
+Lane (STRICT - do not leave it): Python + SQLite agent patterns, cron/dispatch reliability, HTML/token reduction, SHA-256 change detection/diffing, multi-node swarm orchestration, real inference/hardware cost breakdowns. Do NOT write tool roundups, "Best X Tools" listicles, SaaS/CRM reviews, consumer-gear, or office-setup posts.
+
 Requirements:
-- Write for ops leaders and builders using any AI agent stack: Claude Code, Cursor, Codex, ChatGPT, n8n, cron, OpenClaw
-- Practical, specific, and genuinely useful
+- Practical, specific, and genuinely useful to builders
 - No hype, no "revolutionary" language, no superlatives
-- Compare tools honestly — strengths and weaknesses
-- Include a "Quick Verdict" section at the top (1-2 sentences)
-- Sections: Overview, Head-to-Head (if comparison), Price Comparison, Who Each Is For, Quick Verdict
+- NEVER invent metrics, benchmarks, or prices. Use a number ONLY if the topic/focus states it; otherwise describe the approach without fabricating figures ("measurably cheaper", not "73% cheaper").
+- Structure: Overview, the core pattern or failure mode, a worked approach (code or table where useful), pitfalls, and a short "Next Steps".
 - Output ONLY the body HTML (no html/head/body tags)
 - Use semantic HTML (h2, h3, p, ul, table where appropriate)
-- Include affiliate disclosure at the top
-- Use class "affiliate-link" on any affiliate links
-- For Make.com link use: <a href="https://www.make.com/en/register?pc=shaynesailab" class="affiliate-link">Make.com</a>
-- For ClickUp link use: <a href="https://try.web.clickup.com/0vmcctxnm95e" class="affiliate-link">ClickUp</a>
-- For Fireflies link use: <a href="https://fireflies.ai/?fpr=shayne10" class="affiliate-link">Fireflies.ai</a>
+- Include a short affiliate-disclosure line at the top (site-wide notice; no affiliate links otherwise)
 - Keep the tone neutral, not promotional
 - End with a "Next Steps" section (h2) whose inline CTAs point ONLY to: our AgentKits (/products#kit-1 - Anti-Timeout Cron & SQLite Vault, $49; /products#kit-2 - SHA-256 Pricing-Diff Radar, $69; /products#kit-3 - Multi-Node Orchestrator & QA Bundle, $149; pick the 1-2 most relevant), the free guide (/cheatsheet - The OpenClaw Anti-Timeout & Multi-Node Routing Cheatsheet), the free Ops Diagnostic (/diagnostic), and live compute/API telemetry (https://chipradar.io).
 - Include ONE mid-article callout (a plain <div> with a bold line, a one-sentence pitch, and two links: /diagnostic and /products) placed after the 2nd <h2>."""
 
 payload = {
-    'model': 'moonshotai/kimi-k3',
+    'model': 'deepseek/deepseek-v4.1-flash',
+    'reasoning': {'effort': 'none'},
     'messages': [
         {'role': 'system', 'content': system_prompt},
         {'role': 'user', 'content': user_prompt}
     ],
     'temperature': 0.5,
-    'max_tokens': 3000
+    'max_tokens': 16384
 }
 
 req = urllib.request.Request(
@@ -182,14 +175,14 @@ def call(maxtok):
     if choices[0].get('finish_reason') != 'stop':
         return None  # truncated (reasoning ate max_tokens) — retry with bigger budget
     content = (choices[0].get('message') or {}).get('content')
-    # kimi-k3 is a reasoning model: if max_tokens is exhausted by reasoning,
+    # reasoning-token guard: if max_tokens is exhausted by hidden reasoning tokens,
     # content comes back None/empty (2026-12-04 incident: literal "None" shipped).
     if not isinstance(content, str) or len(content.strip()) < 200 or content.strip() == 'None':
         return None
     return content
 
 body = None
-for maxtok in (8000, 12000):
+for maxtok in (16384, 20000):
     try:
         body = call(maxtok)
     except Exception:
