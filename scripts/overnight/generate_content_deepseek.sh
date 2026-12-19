@@ -11,7 +11,7 @@
 # Cost: ~$0.06/article (DeepSeek V4 Flash, 1500-2000 tokens/response)
 #
 # Schedule: nightly at 1:00 AM EDT
-# API: OpenRouter -> deepseek/deepseek-v4.1-flash (low-cost; reasoning disabled)
+# API: OpenRouter -> moonshotai/kimi-k3
 
 set -euo pipefail
 umask 002
@@ -98,7 +98,7 @@ generate_article() {
     
     echo "[$(date)] Generating: $topic ($slug)" | tee -a "$LOG_FILE"
     echo "Focus: $focus" | tee -a "$LOG_FILE"
-    echo "Model: deepseek/deepseek-v4.1-flash via OpenRouter" | tee -a "$LOG_FILE"
+    echo "Model: moonshotai/kimi-k3 via OpenRouter" | tee -a "$LOG_FILE"
     
     export OPENROUTER_API_KEY GEN_TOPIC="$topic" GEN_FOCUS="$focus"
     
@@ -132,14 +132,13 @@ Requirements:
 - Include ONE mid-article callout (a plain <div> with a bold line, a one-sentence pitch, and two links: /diagnostic and /products) placed after the 2nd <h2>."""
 
 payload = {
-    'model': 'deepseek/deepseek-v4.1-flash',
-    'reasoning': {'effort': 'none'},
+    'model': 'moonshotai/kimi-k3',
     'messages': [
         {'role': 'system', 'content': system_prompt},
         {'role': 'user', 'content': user_prompt}
     ],
     'temperature': 0.5,
-    'max_tokens': 16384
+    'max_tokens': 3000
 }
 
 req = urllib.request.Request(
@@ -175,14 +174,14 @@ def call(maxtok):
     if choices[0].get('finish_reason') != 'stop':
         return None  # truncated (reasoning ate max_tokens) — retry with bigger budget
     content = (choices[0].get('message') or {}).get('content')
-    # reasoning-token guard: if max_tokens is exhausted by hidden reasoning tokens,
+    # kimi-k3 is a reasoning model: if max_tokens is exhausted by reasoning,
     # content comes back None/empty (2026-12-04 incident: literal "None" shipped).
     if not isinstance(content, str) or len(content.strip()) < 200 or content.strip() == 'None':
         return None
     return content
 
 body = None
-for maxtok in (16384, 20000):
+for maxtok in (8000, 12000):
     try:
         body = call(maxtok)
     except Exception:
