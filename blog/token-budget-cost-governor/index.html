@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Budgets per Task: A Cost-Governor Pattern — Shayne's AI Lab</title>
+    <meta name="description" content="Per-task and per-day spend governors - caps, alerts, and graceful degradation so one job cannot drain the budget">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
+    <meta property="og:title" content="Token Budgets per Task: A Cost-Governor Pattern — Shayne's AI Lab">
+    <meta property="og:description" content="Per-task and per-day spend governors - caps, alerts, and graceful degradation so one job cannot drain the budget">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/token-budget-cost-governor">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Token Budgets per Task: A Cost-Governor Pattern -- Shayne's AI Lab",
+        "description": "Per-task and per-day spend governors - caps, alerts, and graceful degradation so one job cannot drain the budget",
+        "url": "https://shaynesailab.com/blog/token-budget-cost-governor/",
+        "datePublished": "2026-12-21",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; }
+        .article-body th, .article-body td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .article-body th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        .article-body td { color: var(--text-secondary); font-size: 0.95rem; }
+        .article-body .affiliate-disclosure { border-left: 2px solid var(--brand-amber); padding: 0.5rem 1rem; margin-bottom: var(--space-lg); background: var(--brand-amber-soft); border-radius: 4px; }
+        .article-body a.affiliate-link { color: var(--brand-teal-light); text-decoration: underline; text-decoration-style: dotted; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/><path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/services" role="menuitem">Services</a></li>
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
+                <li><a href="/resources" role="menuitem">Resources</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Blog</span>
+            <h1>Token Budgets per Task: A Cost-Governor Pattern</h1>
+            <p class="article-meta">December 21, 2026</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p><em>Disclosure: shaynesailab.com sells the AgentKits referenced below, and links to our own products are promotional. There are no third-party affiliate links in this article.</em></p>
+
+<h2>Overview</h2>
+<p>Any agent that calls a paid inference API is a process that spends money while nobody is watching. Cron-dispatched jobs make this worse: they run at 3 a.m., they retry on failure, and they share a wallet with every other job you run. A cost governor is a small piece of infrastructure that answers three questions before every model call: <em>Can this task afford this call? Can today afford this call? If not, what happens instead?</em> This post walks through a governor built on nothing but Python's stdlib and SQLite: a spend ledger, a preflight check, threshold alerts, and a degradation ladder so an over-budget job shrinks instead of failing or free-running.</p>
+
+<h2>The failure mode: unbounded retries against a shared budget</h2>
+<p>The classic incident looks like this. A nightly job dispatches a prompt, the API times out, your retry wrapper fires again with the full prompt, and this repeats until the retry cap. Every attempt bills the full prompt tokens. Meanwhile the job draws from the same pool as everything else, so by morning one noisy task has consumed the day's spend and the important jobs starve — or there is no daily cap at all and the invoice just grows.</p>
+<p>Two properties make this dangerous: cost accrues <em>per attempt</em>, not per success, and without a ledger there is no feedback loop. The system has no way to notice it is spending.</p>
+
+<div>
+  <p><strong>Not sure where your agent spend actually goes?</strong></p>
+  <p>The free Ops Diagnostic walks your dispatch and logging setup and flags where a governor would pay for itself. <a href="/diagnostic">Run the diagnostic</a> or browse the <a href="/products">self-install AgentKits</a>.</p>
+</div>
+
+<h2>The pattern: ledger, preflight, ladder</h2>
+<p>Three components, all in one SQLite file that lives next to your dispatcher.</p>
+
+<h3>1. A spend ledger</h3>
+<p>Record every call — successes and failures — with the actual token counts from the API response:</p>
+
+<pre><code>CREATE TABLE task_budgets(
+  task_id TEXT PRIMARY KEY,
+  task_cap_usd REAL NOT NULL,
+  daily_cap_usd REAL NOT NULL);
+
+CREATE TABLE spend_ledger(
+  id INTEGER PRIMARY KEY,
+  task_id TEXT NOT NULL,
+  ts TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  prompt_tokens INTEGER NOT NULL,
+  completion_tokens INTEGER NOT NULL,
+  cost_usd REAL NOT NULL);</code></pre>
+
+<p>Keep pricing in a small table or dict you control, and update it when your provider changes rates.</p>
+
+<h3>2. A preflight check</h3>
+<p>Before dispatch, estimate the call's cost and compare it against the task cap and the day cap. Estimate prompt tokens with a tokenizer if you have one, or a chars-per-token heuristic, and track the ratio of actual to estimated cost in the ledger so your estimates self-correct over time.</p>
+
+<pre><code>def spent_today(conn, task_id=None):
+    day = datetime.now(timezone.utc).date().isoformat()
+    sql = "SELECT COALESCE(SUM(cost_usd),0) FROM spend_ledger WHERE date(ts)=?"
+    args = [day]
+    if task_id:
+        sql += " AND task_id=?"; args.append(task_id)
+    return conn.execute(sql, args).fetchone()[0]
+
+def preflight(conn, task_id, est_cost):
+    task_cap, daily_cap = conn.execute(
+        "SELECT task_cap_usd, daily_cap_usd FROM task_budgets WHERE task_id=?",
+        (task_id,)).fetchone()
+    if spent_today(conn, task_id) + est_cost &gt; task_cap:
+        return "degrade"   # shrink this job
+    if spent_today(conn) + est_cost &gt; daily_cap:
+        return "defer"     # requeue for the next budget window
+    return "run"
+
+def record(conn, task_id, usage, price):
+    cost = usage["prompt_tokens"]*price["in"] + usage["completion_tokens"]*price["out"]
+    conn.execute(
+        "INSERT INTO spend_ledger(task_id,prompt_tokens,completion_tokens,cost_usd)"
+        " VALUES (?,?,?,?)",
+        (task_id, usage["prompt_tokens"], usage["completion_tokens"], cost))
+    conn.commit()</code></pre>
+
+<p>"degrade" and "defer" are the graceful paths: the job still gets handled, just smaller or later. That matters for cron reliability — a hard exception at 3 a.m. becomes a gap in the pipeline; a degraded run becomes a log line.</p>
+
+<h3>3. A degradation ladder</h3>
+<table>
+  <tr><th>Level</th><th>Action when over the task budget</th></tr>
+  <tr><td>0</td><td>Full model, full context (normal operation)</td></tr>
+  <tr><td>1</td><td>Same model, trimmed context — strip HTML boilerplate, send only the sections that changed since the last run (SHA-256 per-section hashing makes this cheap)</td></tr>
+  <tr><td>2</td><td>Cheaper or local model, trimmed context</td></tr>
+  <tr><td>3</td><td>Defer: requeue for the next budget window</td></tr>
+</table>
+
+<p>Alerts ride on the same ledger: store the last alert level per task per day and fire once when spend crosses each threshold you configure — you pick the thresholds. One alert per crossing, not one per call, or you will train yourself to ignore them.</p>
+
+<h2>Pitfalls</h2>
+<ul>
+  <li><strong>Counting only successes.</strong> Failed and timed-out calls still bill. Log usage from every response, and log an estimated cost for calls that die before returning a body.</li>
+  <li><strong>Forgetting completion tokens.</strong> Output is usually priced separately and can dominate on chatty tasks. Estimate a worst-case completion size, not zero.</li>
+  <li><strong>Day-boundary bugs.</strong> Define "today" in UTC inside the ledger and stick to it; mixing local time and UTC double-counts or under-counts around midnight.</li>
+  <li><strong>Multi-node races.</strong> SQLite is single-writer. In a swarm, either route all usage records to one coordinator node that owns the ledger, or give each node a fixed slice of the daily budget so nodes never contend. The coordinator pattern also gives you one place to alert from.</li>
+  <li><strong>Non-atomic dispatch.</strong> The preflight decision and the dispatch record should commit in the same transaction, keyed by an idempotency key like <code>(task_id, run_date)</code>. Otherwise a crash between check and call double-spends on retry.</li>
+  <li><strong>Stale pricing.</strong> Your ledger is only as honest as your price table. Hash your provider's pricing page and alert when the hash changes.</li>
+</ul>
+
+<h2>Next Steps</h2>
+<p>If you want the governor without building it from scratch, the <a href="/products#kit-1">Anti-Timeout Cron &amp; SQLite Vault AgentKit ($49)</a> ships the ledger schema, idempotent dispatch, and retry-safe cron wrappers prebuilt; the <a href="/products#kit-3">Multi-Node Orchestrator &amp; QA Bundle ($149)</a> adds the coordinator pattern for swarm-wide budgets. The free <a href="/cheatsheet">OpenClaw Anti-Timeout &amp; Multi-Node Routing Cheatsheet</a> covers the dispatch side, and the free <a href="/diagnostic">Ops Diagnostic</a> will tell you which governor pieces your current setup is missing. For keeping your price table honest, watch live compute and API telemetry at <a href="https://chipradar.io">chipradar.io</a>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Inline email capture CTA -->
+    <section class="section" style="text-align:center;background:var(--bg-glass);border:1px solid var(--border);border-radius:12px;margin:2rem auto;max-width:600px;padding:2rem 1.5rem;">
+        <h3 style="margin-bottom:0.5rem;">Get Weekly Ops Tips</h3>
+        <p style="color:var(--text-muted);margin-bottom:1rem;font-size:0.9rem;">Free automation workflows, tool comparisons, and ops templates — once a week, no spam.</p>
+        <form id="blog-subscribe-form" style="display:flex;gap:0.5rem;max-width:400px;margin:0 auto;">
+            <input type="email" name="email" placeholder="you@example.com" required style="flex:1;padding:0.6rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font-size:0.9rem;">
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;flex-shrink:0;">Subscribe</button>
+        </form>
+        <p style="margin-top:0.5rem;font-size:0.78rem;color:var(--text-dim);">No spam, ever. <a href="/privacy">Privacy policy</a>.</p>
+        <div id="blog-subscribe-success" style="display:none;"><p style="color:var(--brand-green);">✓ Check your email!</p></div>
+    </section>
+
+    <script>
+    document.addEventListener('DOMContentLoaded',function(){var f=document.getElementById('blog-subscribe-form');if(!f)return;f.addEventListener('submit',async function(e){e.preventDefault();var em=this.querySelector('input[type=email]').value;var b=this.querySelector('button');b.disabled=true;b.textContent='Sending...';try{var r=await fetch('/api/starter-kit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,source:'blog-cta'})});if(r.ok){f.style.display='none';document.getElementById('blog-subscribe-success').style.display='block'}}catch(e){}b.disabled=false;b.textContent='Subscribe'})});
+    </script>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Share This Article</span>
+            <p style="color:var(--text-muted);">If you found this useful, share it with someone else.</p>
+            <p style="margin-bottom:var(--space-md);">
+                <a href="https://twitter.com/intent/tweet?text=Token Budgets per Task: A Cost-Governor Pattern%20—%20a%20practical%20comparison%20for%20ops%20teams&url=https://shaynesailab.com/blog/token-budget-cost-governor" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on Twitter</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shaynesailab.com/blog/token-budget-cost-governor" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on LinkedIn</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>Put This Into Production</h2>
+            <a href="/diagnostic" class="btn btn-primary">Run the Free Ops Diagnostic</a>
+            <a href="/products" class="btn btn-primary">Browse the AgentKits ($49+)</a>
+            <a href="/cheatsheet" class="btn btn-secondary">Get the Free Cheatsheet</a>
+            <a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live AI Compute Telemetry</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/services">Services</a></li>
+                <li><a href="/products">Products</a></li>
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-top:0.5rem;">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
+    </footer>
+    <script>
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
+    </script>
+    <script src="/scripts/conversion.js?v=20261130a" defer></script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+</body>
+</html>

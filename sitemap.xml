@@ -41,6 +41,11 @@
     <changefreq>yearly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/token-budget-cost-governor</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/cron-to-agent-upgrade</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
