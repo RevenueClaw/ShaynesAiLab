@@ -1,5 +1,12 @@
 [
   {
+    "title": "Scheduled Agents on a Home LAN: Tailscale + cron + SQLite",
+    "slug": "home-lan-scheduled-agents",
+    "date": "2026-12-23",
+    "description": "Wiring a private agent fleet - tailnet access, host cron, SQLite state - without exposing services to the internet",
+    "url": "/blog/home-lan-scheduled-agents"
+  },
+  {
     "title": "Token Budgets per Task: A Cost-Governor Pattern",
     "slug": "token-budget-cost-governor",
     "date": "2026-12-21",

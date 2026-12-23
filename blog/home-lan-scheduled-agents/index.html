@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheduled Agents on a Home LAN: Tailscale + cron + SQLite — Shayne's AI Lab</title>
+    <meta name="description" content="Wiring a private agent fleet - tailnet access, host cron, SQLite state - without exposing services to the internet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261130b">
+    <meta property="og:title" content="Scheduled Agents on a Home LAN: Tailscale + cron + SQLite — Shayne's AI Lab">
+    <meta property="og:description" content="Wiring a private agent fleet - tailnet access, host cron, SQLite state - without exposing services to the internet">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://shaynesailab.com/blog/home-lan-scheduled-agents">
+    <meta property="og:image" content="https://shaynesailab.com/assets/shaynesailab-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Scheduled Agents on a Home LAN: Tailscale + cron + SQLite -- Shayne's AI Lab",
+        "description": "Wiring a private agent fleet - tailnet access, host cron, SQLite state - without exposing services to the internet",
+        "url": "https://shaynesailab.com/blog/home-lan-scheduled-agents/",
+        "datePublished": "2026-12-23",
+        "author": {"@type": "Person", "name": "Shayne"},
+        "publisher": {"@type": "Organization", "name": "Shayne's AI Lab", "url": "https://shaynesailab.com"}
+    }
+    </script>
+    <style>
+        .article-body { max-width: 740px; margin: 0 auto; }
+        .article-body h2 { margin-top: var(--space-xl); color: var(--text); }
+        .article-body h3 { margin-top: var(--space-lg); color: var(--text); }
+        .article-body p { margin-bottom: var(--space-sm); color: var(--text-secondary); line-height: 1.8; }
+        .article-body ul, .article-body ol { margin-bottom: var(--space-md); color: var(--text-secondary); padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.3rem; }
+        .article-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; }
+        .article-body th, .article-body td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .article-body th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        .article-body td { color: var(--text-secondary); font-size: 0.95rem; }
+        .article-body .affiliate-disclosure { border-left: 2px solid var(--brand-amber); padding: 0.5rem 1rem; margin-bottom: var(--space-lg); background: var(--brand-amber-soft); border-radius: 4px; }
+        .article-body a.affiliate-link { color: var(--brand-teal-light); text-decoration: underline; text-decoration-style: dotted; }
+        .article-meta { font-size: 0.85rem; color: var(--text-dim); margin-bottom: var(--space-lg); text-align: center; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo" aria-label="Shayne's AI Lab home">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 4v12M20 16h8M18 16l-8 24c0 2.2 1.8 4 4 4h20c2.2 0 4-1.8 4-4l-8-24" stroke="url(#gradient)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="32" r="6" stroke="url(#gradient)" stroke-width="2"/><path d="M16 36l-4 4M32 36l4 4M24 40v6M12 32H6M42 32h-6" stroke="url(#gradient)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="gradient" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                Shayne's AI Lab
+            </a>
+            <ul class="nav-links" role="menubar">
+                <li><a href="/services" role="menuitem">Services</a></li>
+                <li><a href="/products" role="menuitem">Products</a></li>
+                <li><a href="/blog" class="active" role="menuitem">Blog</a></li>
+                <li><a href="/resources" role="menuitem">Resources</a></li>
+                <li><a href="/about" role="menuitem">About</a></li>
+                <li><a href="/contact" role="menuitem">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container" style="max-width: 740px;">
+            <span class="section-label">Blog</span>
+            <h1>Scheduled Agents on a Home LAN: Tailscale + cron + SQLite</h1>
+            <p class="article-meta">December 23, 2026</p>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="article-body">
+                <p><em>Disclosure: shaynesailab.com is reader-supported and sells the AgentKits mentioned below. Some links elsewhere on this site may be affiliate links; this article contains none.</em></p>
+
+<h2>Overview</h2>
+
+<p>The setup covered here: two or three machines on a home LAN — a desktop, a mini PC, an old laptop — each running scheduled Python agents. The requirements are reachability from anywhere (including outside the house), reliable dispatch on a schedule, durable state, and zero exposure to the public internet. Tailscale plus host cron plus local SQLite covers all three with no port forwarding, no reverse proxy, and no TLS certificate management. Each piece is boring in the right way.</p>
+
+<h2>The Core Pattern: Autonomous Nodes on a Private Mesh</h2>
+
+<p>Tailscale builds a WireGuard mesh (a "tailnet") between your machines. Every node gets a stable <code>100.x.y.z</code> address reachable from any other node on the tailnet, through NAT and CGNAT, without touching your router. Bind any service to the Tailscale interface only, and it is unreachable from both the LAN and the internet by construction — the bind address <em>is</em> the access control.</p>
+
+<p>The failure mode to avoid is treating the fleet like a tiny datacenter: one central scheduler, a shared database on a network mount, services bound to <code>0.0.0.0</code> "temporarily." That centralizes failure and punches holes. The pattern that holds up: every node is autonomous. Host cron dispatches local Python jobs; each job reads and writes a local SQLite file; coordination between nodes is explicit and pull-based, never a shared write.</p>
+
+<div>
+<p><strong>Not sure where your agent stack is leaking time or tokens?</strong></p>
+<p>The free Ops Diagnostic walks your cron, dispatch, and state-layer setup and flags the weak points.</p>
+<p><a href="/diagnostic">Run the Ops Diagnostic</a> · <a href="/products">Browse the AgentKits</a></p>
+</div>
+
+<h2>Worked Approach</h2>
+
+<h3>1. Tailnet access</h3>
+
+<p>Install <code>tailscaled</code> on each node, run <code>tailscale up</code>, then <code>tailscale ip -4</code> to get the node's address. For headless infra nodes, tag them in the admin console and disable key expiry — otherwise a node silently drops off the tailnet when its key expires, on a schedule you didn't choose. Verify from a peer with a simple <code>curl http://100.x.y.z:8000/health</code>.</p>
+
+<h3>2. cron that fails loudly</h3>
+
+<p>Cron's environment is minimal: no login shell, no custom PATH, no activated virtualenv. Use absolute paths everywhere and guard against overlap with <code>flock</code>:</p>
+
+<pre><code>*/10 * * * * flock -n /tmp/scan.lock /opt/agents/.venv/bin/python /opt/agents/scan.py &gt;&gt; /var/log/scan.log 2&gt;&amp;1</code></pre>
+
+<p><code>flock -n</code> makes a second invocation exit immediately if the first is still running — the difference between one slow job and a pile-up of overlapping runs. Redirect stdout and stderr to a per-job log file; cron's default is to mail root, which on most home machines goes nowhere.</p>
+
+<h3>3. SQLite state in WAL mode</h3>
+
+<p>Each node owns one SQLite file. Open it with WAL and a busy timeout, and record every run:</p>
+
+<pre><code>import sqlite3, hashlib, datetime
+
+def db(path="/var/lib/agents/state.db"):
+    con = sqlite3.connect(path, timeout=30)
+    con.execute("PRAGMA journal_mode=WAL")
+    con.execute("PRAGMA busy_timeout=30000")
+    return con
+
+def record_run(con, job, status, payload):
+    digest = hashlib.sha256(payload.encode()).hexdigest()
+    con.execute(
+        "INSERT INTO runs(job, status, sha256, ts) VALUES (?,?,?,?)",
+        (job, status, digest,
+         datetime.datetime.now(datetime.timezone.utc).isoformat()),
+    )
+    con.commit()</code></pre>
+
+<p>The SHA-256 column pays off immediately: before dispatching downstream work — an LLM call, a notification, a sync to another node — compare the new payload's digest against the last stored one. Identical hash, no work. This is the cheapest token-reduction mechanism available, because you skip the inference call entirely when nothing changed.</p>
+
+<h3>4. Cross-node coordination</h3>
+
+<p>Keep it pull-based. A coordinator node runs a cron job that queries each peer's <code>/status</code> endpoint — a tiny <code>http.server</code> bound to the tailnet IP that runs a read-only query against the local SQLite and returns JSON. Each node also writes a heartbeat row on a short interval; the coordinator flags any node whose newest heartbeat is stale. Never mount a SQLite database over NFS or SMB — the locking semantics will eventually corrupt it. Copy the file over the tailnet, or query it remotely, instead.</p>
+
+<h2>Pitfalls</h2>
+
+<ul>
+<li><strong>cron's environment:</strong> use absolute interpreter paths and set <code>PATH</code> at the top of the crontab. Test with <code>env -i /bin/sh -c '...'</code> to simulate cron's empty environment before trusting a schedule.</li>
+<li><strong>Key expiry:</strong> Tailscale node keys expire by default. Disable expiry or use tagged auth keys for headless nodes.</li>
+<li><strong>MagicDNS in cron:</strong> short hostnames may not resolve in cron's context. Use the <code>100.x</code> IP or the full <code>ts.net</code> name.</li>
+<li><strong>Clocks and timezones:</strong> cron fires on system local time. Store all timestamps in UTC, or cross-node comparisons will lie to you.</li>
+<li><strong>Silent success:</strong> a job that exits 0 without doing work looks healthy. Write a runs row with a real status and payload hash, and alert on the <em>absence</em> of a row, not just on failure.</li>
+<li><strong>Multiple writers:</strong> one writer process per database; everything else reads, or queues through the writer.</li>
+</ul>
+
+<h2>Next Steps</h2>
+
+<p>If you want the dispatch and state layers pre-built, the <a href="/products#kit-1">Anti-Timeout Cron &amp; SQLite Vault</a> ($49) ships the flock wrappers, WAL schema, and heartbeat tables from this article, and the <a href="/products#kit-3">Multi-Node Orchestrator &amp; QA Bundle</a> ($149) adds the pull-based coordinator and stale-heartbeat watchdog. The free <a href="/cheatsheet">OpenClaw Anti-Timeout &amp; Multi-Node Routing Cheatsheet</a> condenses the cron and routing patterns onto one page. Not sure which layer is your bottleneck? Run the free <a href="/diagnostic">Ops Diagnostic</a>. And when you're deciding which node should run local inference versus calling an API, check live hardware and API telemetry at <a href="https://chipradar.io">chipradar.io</a>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Inline email capture CTA -->
+    <section class="section" style="text-align:center;background:var(--bg-glass);border:1px solid var(--border);border-radius:12px;margin:2rem auto;max-width:600px;padding:2rem 1.5rem;">
+        <h3 style="margin-bottom:0.5rem;">Get Weekly Ops Tips</h3>
+        <p style="color:var(--text-muted);margin-bottom:1rem;font-size:0.9rem;">Free automation workflows, tool comparisons, and ops templates — once a week, no spam.</p>
+        <form id="blog-subscribe-form" style="display:flex;gap:0.5rem;max-width:400px;margin:0 auto;">
+            <input type="email" name="email" placeholder="you@example.com" required style="flex:1;padding:0.6rem 1rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font-size:0.9rem;">
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;flex-shrink:0;">Subscribe</button>
+        </form>
+        <p style="margin-top:0.5rem;font-size:0.78rem;color:var(--text-dim);">No spam, ever. <a href="/privacy">Privacy policy</a>.</p>
+        <div id="blog-subscribe-success" style="display:none;"><p style="color:var(--brand-green);">✓ Check your email!</p></div>
+    </section>
+
+    <script>
+    document.addEventListener('DOMContentLoaded',function(){var f=document.getElementById('blog-subscribe-form');if(!f)return;f.addEventListener('submit',async function(e){e.preventDefault();var em=this.querySelector('input[type=email]').value;var b=this.querySelector('button');b.disabled=true;b.textContent='Sending...';try{var r=await fetch('/api/starter-kit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,source:'blog-cta'})});if(r.ok){f.style.display='none';document.getElementById('blog-subscribe-success').style.display='block'}}catch(e){}b.disabled=false;b.textContent='Subscribe'})});
+    </script>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Share This Article</span>
+            <p style="color:var(--text-muted);">If you found this useful, share it with someone else.</p>
+            <p style="margin-bottom:var(--space-md);">
+                <a href="https://twitter.com/intent/tweet?text=Scheduled Agents on a Home LAN: Tailscale + cron + SQLite%20—%20a%20practical%20comparison%20for%20ops%20teams&url=https://shaynesailab.com/blog/home-lan-scheduled-agents" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on Twitter</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://shaynesailab.com/blog/home-lan-scheduled-agents" target="_blank" rel="noopener" style="display:inline-block; padding:0.4rem 1rem; margin:0.25rem; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text-secondary); text-decoration:none; font-size:0.85rem;">Share on LinkedIn</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;">
+        <div class="container">
+            <span class="section-label">Keep Exploring</span>
+            <h2>Put This Into Production</h2>
+            <a href="/diagnostic" class="btn btn-primary">Run the Free Ops Diagnostic</a>
+            <a href="/products" class="btn btn-primary">Browse the AgentKits ($49+)</a>
+            <a href="/cheatsheet" class="btn btn-secondary">Get the Free Cheatsheet</a>
+            <a href="https://chipradar.io" target="_blank" rel="noopener" class="btn btn-secondary">Live AI Compute Telemetry</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <ul class="footer-links">
+                <li><a href="/services">Services</a></li>
+                <li><a href="/products">Products</a></li>
+                <li><a href="/blog">Blog</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/contact">Contact</a></li>
+            </ul>
+            <p>&copy; 2026 Shayne's AI Lab</p>
+            <p style="font-size:0.78rem; color:var(--text-dim); margin-top:var(--space-xs);">Some links on this site are affiliate links. We may earn a commission if you purchase through them, at no extra cost to you.</p>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-top:0.5rem;">As an Amazon Associate we earn from qualifying purchases. Amazon pricing is not included in price tracking/graph. We do not issue alerts for any products through Amazon.</p>
+    </footer>
+    <script>
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click',function(){const e=document.querySelector('.nav-links');const n=e.style.display==='flex';e.style.display=n?'none':'flex';e.style.flexDirection='column';e.style.position='absolute';e.style.top='100%';e.style.left='0';e.style.right='0';e.style.background='var(--bg-glass)';e.style.backdropFilter='blur(14px)';e.style.padding='1rem 1.5rem';e.style.borderBottom='1px solid var(--border)';e.style.gap='0.75rem';this.setAttribute('aria-expanded',String(!n));});
+    </script>
+    <script src="/scripts/conversion.js?v=20261130a" defer></script>
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "***"}'></script>
+</body>
+</html>
