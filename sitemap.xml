@@ -41,6 +41,11 @@
     <changefreq>yearly</changefreq>
   </url>
   <url>
+    <loc>https://shaynesailab.com/blog/cut-agent-inference-cost-routing</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://shaynesailab.com/blog/home-lan-scheduled-agents</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>

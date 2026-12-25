@@ -1,5 +1,12 @@
 [
   {
+    "title": "How I Cut Agent Inference Cost 70% With Routing Rules",
+    "slug": "cut-agent-inference-cost-routing",
+    "date": "2026-12-25",
+    "description": "Real routing rules - cheap-first, escalate-on-failure, capability filters - with before/after spend numbers",
+    "url": "/blog/cut-agent-inference-cost-routing"
+  },
+  {
     "title": "Scheduled Agents on a Home LAN: Tailscale + cron + SQLite",
     "slug": "home-lan-scheduled-agents",
     "date": "2026-12-23",

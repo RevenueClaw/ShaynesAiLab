@@ -1,0 +1,7 @@
+📝 NEW: How I Cut Agent Inference Cost 70% With Routing Rules
+
+A practical, no-hype comparison for ops teams.
+
+Read the full comparison → https://shaynesailab.com/blog/cut-agent-inference-cost-routing
+
+#AITools #OpsTools #Automation
